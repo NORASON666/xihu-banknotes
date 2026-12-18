@@ -48,15 +48,25 @@ const contours = [
   ]],
 ];
 
-export const assemblyDuration = 6500;
+export const assemblyDuration = 19000;
+
+const cues = [
+  [0, "海龜", "找一找鼓起的龜殼和像槳的前鰭。"],
+  [5.4, "珊瑚", "看看珊瑚朝哪些方向長。"],
+  [10, "面額 1,000", "這張鈔票是 1,000 拉菲亞。"],
+  [14.5, "圖案回到鈔票上", "看看海龜、珊瑚和數字各落在哪裡。"],
+];
 
 function ease(from, to, time) {
   const t = Math.min(1, Math.max(0, (time - from) / (to - from)));
   return t * t * (3 - 2 * t);
 }
 
-export function buildTurtleAssembly(paperGeometry, glow) {
+export function buildTurtleAssembly(paperGeometry, glow, cue) {
   const group = new Group();
+  const cueTitle = cue.querySelector("strong");
+  const cueDetail = cue.querySelector("span");
+  let activeCue;
   const plateMaterial = new MeshBasicMaterial({ color: 0x0a2639, transparent: true, depthWrite: false });
   const plate = new Mesh(paperGeometry, plateMaterial);
   plate.position.z = -.003;
@@ -87,9 +97,9 @@ export function buildTurtleAssembly(paperGeometry, glow) {
 
   const reliefs = buildReliefs(glow);
   const positions = [
-    { x: -.025, y: .04, z: .21, scale: 1.35, delay: 0 },
-    { x: .36, y: -.13, z: .19, scale: 1.28, delay: .035 },
-    { x: -.37, y: .34, z: .13, scale: 1.20, delay: .059 },
+    { x: -.04, y: -.08, scale: 1.53, endX: -.29, endY: -.02, endScale: .69 },
+    { x: .06, y: -.11, scale: 2.85, endX: .32, endY: -.17, endScale: 1.40 },
+    { x: .045, y: -.04, scale: 2.00, endX: .045, endY: .10, endScale: 1.44 },
   ];
   for (const relief of reliefs) {
     relief.group.scale.set(1 / 800, 1 / 375, 1 / 375);
@@ -99,52 +109,71 @@ export function buildTurtleAssembly(paperGeometry, glow) {
 
   return {
     group,
-    update(time, paper, direction) {
-      const landing = ease(.53, .77, time);
-      const flatten = ease(.58, .78, time);
-      const turn = ease(.23, .63, time);
-      const tilt = ease(.74, .88, time) * (1 - ease(.88, .99, time));
+    reset() {
+      group.visible = false;
+      cue.hidden = true;
+      activeCue = undefined;
+    },
+    update(progress, paper, direction) {
+      const time = progress * assemblyDuration / 1000;
+      let step = cues[0];
+      for (const next of cues) {
+        if (time < next[0]) break;
+        step = next;
+      }
+      if (step !== activeCue) {
+        activeCue = step;
+        cue.hidden = false;
+        cueTitle.textContent = step[1];
+        cueDetail.textContent = step[2];
+      }
+      if (time >= 17.3) cue.hidden = true;
+      const landing = ease(14.5, 16.65, time);
+      const flatten = ease(15.15, 16.9, time);
+      const tilt = ease(16.9, 17.75, time) * (1 - ease(17.75, 18.95, time));
       paper.position.z = -paper.scale.y * (.19 * tilt);
       paper.rotation.set(.12 * tilt, direction * -.97 * tilt, 0);
       group.position.copy(paper.position);
       group.rotation.copy(paper.rotation);
       group.scale.set(paper.scale.x, paper.scale.y, paper.scale.y);
-      plateMaterial.opacity = ease(.58, .75, time) * .97;
-      wireMaterial.opacity = ease(.65, .78, time) * (1 - ease(.88, .99, time));
+      plateMaterial.opacity = ease(15.15, 16.65, time) * .97;
+      wireMaterial.opacity = ease(16.05, 16.95, time) * (1 - ease(17.8, 18.9, time));
 
       for (const [index, relief] of reliefs.entries()) {
-        const { x, y, z, scale, delay } = positions[index];
-        const { center, object, skin, line, light, particles, vertices, incoming, meshOpacity } = relief;
-        const localTime = time - delay;
-        const float = Math.sin(turn * Math.PI) * (1 - landing);
-        relief.group.visible = time < .82;
+        const { x, y, scale, endX, endY, endScale } = positions[index];
+        const { center, object, skin, light, particles, targets, incoming } = relief;
+        const localTime = time - cues[index][0];
+        const next = cues[index + 1][0];
+        const stepAside = ease(next - .15, next + 1.25, time);
+        relief.group.visible = localTime >= 0 && time < 16.95;
+        if (!relief.group.visible) continue;
+        const turn = ease(.65, 4.2, localTime);
+        const float = Math.sin(localTime * 1.15) * .045 * (1 - stepAside);
         relief.group.position.set(
-          x * (1 - landing) + (center[0] / 800 - .5) * landing,
-          (y + .045 * float) * (1 - landing) + (.5 - center[1] / 375) * landing,
-          z * (1 - landing) + .004,
+          (x + (endX - x) * stepAside) * (1 - landing) + (center[0] / 800 - .5) * landing,
+          (y + (endY - y) * stepAside + float) * (1 - landing) + (.5 - center[1] / 375) * landing,
+          (.27 - stepAside * .10) * (1 - landing) + .006,
         );
         object.rotation.set(
-          (-.29 + .76 * turn) * (1 - flatten),
-          direction * (-.53 + .99 * turn) * (1 - flatten),
-          (.11 - .24 * turn) * (1 - flatten),
+          (-.39 + .87 * turn) * (1 - flatten),
+          direction * (-.62 + 1.17 * turn) * (1 - flatten),
+          (.13 - .27 * turn) * (1 - flatten),
         );
-        const size = scale + (1 - scale) * landing;
+        const displaySize = scale + (endScale - scale) * stepAside;
+        const size = displaySize + (1 - displaySize) * landing;
         object.scale.set(size, size, size * (1 - flatten * .994));
-        const vanish = 1 - ease(.66, .81, time);
-        const form = ease(.10, .26, localTime) * vanish;
-        skin.opacity = form * meshOpacity * (1 - ease(.53, .75, time) * .76);
-        line.opacity = form * .56;
-        light.opacity = ease(-.015, .06, localTime) * (1 - ease(.20, .33, localTime));
+        skin.opacity = ease(.24, 1.18, localTime) * (1 - ease(16.05, 16.95, time));
+        light.opacity = ease(0, .20, localTime) * (1 - ease(.85, 1.6, localTime));
         if (!light.opacity) continue;
         for (let i = 0; i < incoming.length; i += 1) {
           const [dx, dy, dz, stagger] = incoming[i];
-          const rest = 1 - ease(stagger, .19 + stagger * .45, localTime);
-          particles.setXYZ(i, vertices[i * 3] + dx * rest,
-            vertices[i * 3 + 1] + dy * rest, vertices[i * 3 + 2] + dz * rest);
+          const rest = 1 - ease(stagger, .85 + stagger * .45, localTime);
+          particles.setXYZ(i, targets[i * 3] + dx * rest,
+            targets[i * 3 + 1] + dy * rest, targets[i * 3 + 2] + dz * rest);
         }
         particles.needsUpdate = true;
       }
-      return ease(.79, .99, time);
+      return ease(17.2, 18.98, time);
     },
   };
 }

@@ -20,7 +20,7 @@ const enter = document.querySelector("#enter");
 const replayTurtle = document.querySelector("#replay-turtle");
 const turtlePreview = location.hash === "#turtle";
 const duration = 9000;
-const turtleDuration = 14000;
+const turtleDuration = 28000;
 let scene;
 let current = 0;
 let playing = !reducedMotion.matches && !turtlePreview;

@@ -112,6 +112,24 @@ figure { flex: 1; display: flex; flex-direction: column; margin: 15px 0 0; }
   filter: drop-shadow(0 24px 31px #000b);
 }
 .is-flying .mat img { visibility: hidden; }
+.assembly-cue {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: clamp(8px, 2vh, 20px);
+  inset-inline: 8px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin-inline: auto;
+  padding: 6px clamp(10px, 2vw, 22px) 8px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: #071926f2;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+.assembly-cue strong { display: block; color: var(--accent); font-size: clamp(1.2rem, 3vw, 2rem); }
+.assembly-cue span { font-size: clamp(.95rem, 1.5vw, 1.2rem); }
 figcaption {
   min-height: 66px;
   padding-block: 5px;
