@@ -21,19 +21,6 @@ const turtleOutlines = {
     paper: ["M470 308 L473 301 L479 298 L471 290 L469 279 L475 271 L484 269 L490 272 L484 264 L484 256 L490 250 L499 253 L504 258 L502 247 L506 241 L514 237 L521 242 L522 235 L532 232 L541 237 L545 242 L553 235 L561 238 L567 246 L565 253 L572 248 L581 249 L587 255 L584 266 L594 264 L601 269 L601 280 L595 287 L608 285 L613 293 L609 301 L617 304 L617 311 L609 318 L591 326 L574 330 L554 334 L532 333 L517 334 L502 329 L488 325 L477 319 Z"],
     trim: 1.45,
   },
-  digits: {
-    bounds: [15, 17, 175, 88],
-    paths: [
-      "M25 42 C25 33 30 27 38 27 H42 V92 H25 Z",
-      ...[81, 120, 160].map((x) =>
-        `M${x} 26 C${x + 15} 26 ${x + 18} 36 ${x + 18} 49 V72 C${x + 18} 85 ${x + 13} 93 ${x} 93 C${x - 13} 93 ${x - 18} 85 ${x - 18} 72 V49 C${x - 18} 36 ${x - 15} 26 ${x} 26 Z M${x} 41 C${x - 5} 41 ${x - 6} 45 ${x - 6} 52 V70 C${x - 6} 75 ${x - 4} 79 ${x} 79 C${x + 4} 79 ${x + 6} 75 ${x + 6} 70 V52 C${x + 6} 45 ${x + 5} 41 ${x} 41 Z`),
-    ],
-    paper: [
-      "M20 43 L22 32 L33 23 L46 22 L47 36 L46 51 L48 68 L46 81 L47 95 L33 97 L20 95 L20 81 L22 67 L20 55 Z",
-      ...[81, 120, 160].map((x, i) =>
-        `M${x - 22} 46 L${x - 19} ${32 + i} L${x - 11} 24 L${x + 2} ${21 + (i % 2) * 2} L${x + 14} 25 L${x + 20} 34 L${x + 23} 49 L${x + 22} 68 L${x + 20} 84 L${x + 14} ${93 + i} L${x + 2} 97 L${x - 12} 95 L${x - 20} 86 L${x - 23} 72 Z M${x - 3} 51 L${x + 3} 49 L${x + 4} 68 L${x + 1} 75 L${x - 3} 70 Z`),
-    ],
-  },
 };
 
 const clipShapes = {
@@ -106,7 +93,7 @@ function makeLayer(img, bounds, paths, color, trim = 0) {
   return canvas;
 }
 
-function restoreTurtle(art, repair) {
+function restoreLetters(art, repair, darkBand) {
   const paint = art.getContext("2d");
   const { width, height } = repair;
   const sample = document.createElement("canvas");
@@ -119,11 +106,18 @@ function restoreTurtle(art, repair) {
   const pixels = patch.data;
   const mask = new Float32Array(width * height);
 
-  // 只修補紅色字痕及周邊過渡像素，保留原剪片的透明邊和其餘印刷細節。
+  // 只修補字痕及周邊過渡像素，保留原剪片的透明邊和其餘印刷細節。
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
       const i = (y * width + x) * 4;
-      if (!pixels[i + 3] || pixels[i] < pixels[i + 1] * 1.19 + 11 || pixels[i] < pixels[i + 2] * 1.08 + 7) continue;
+      if (!pixels[i + 3]) continue;
+      if (darkBand) {
+        const [slope, bottom, top] = darkBand;
+        const line = y + slope * x;
+        const edge = Math.min(1, (line - bottom + 18) / 18, (top + 18 - line) / 18);
+        mask[y * width + x] = edge > 0 ? edge * edge * (3 - 2 * edge) : 0;
+        continue;
+      } else if (pixels[i] < pixels[i + 1] * 1.19 + 11 || pixels[i] < pixels[i + 2] * 1.08 + 7) continue;
       for (let dy = -4; dy <= 4; dy += 1) {
         for (let dx = -4; dx <= 4; dx += 1) {
           if (y + dy < 0 || y + dy >= height || x + dx < 0 || x + dx >= width) continue;
@@ -158,13 +152,13 @@ function restoreTurtle(art, repair) {
   paint.putImageData(patch, 0, 0);
 }
 
-function cutout(img, { bounds, paths, paper, trim }, repair) {
+function cutout(img, { bounds, paths, paper, trim }, repair, darkBand) {
   const [x, y, w, h] = bounds;
   const frame = new Group();
   const silhouettes = paths.map((path) => new Path2D(path));
   const cutEdges = paper.map((path) => new Path2D(path));
   const art = makeLayer(img, bounds, silhouettes, undefined, trim);
-  if (repair) restoreTurtle(art, repair);
+  if (repair) restoreLetters(art, repair, darkBand);
   const layers = [
     makeLayer(img, bounds, cutEdges, "#bac6bb"),
     makeLayer(img, bounds, cutEdges, "#fffdf4"),
@@ -185,18 +179,31 @@ function cutout(img, { bounds, paths, paper, trim }, repair) {
   return { frame, center: [x + w / 2, y + h / 2], width: w, height: h, materials, geometry };
 }
 
-let repairImage;
+const repairImages = new Map();
+const stampBands = {
+  gbp50: [.85, 312, 397],
+  gbp10: [.86, 347, 425],
+  gbp5: [.86, 295, 412],
+  gbp20: [.81, 341, 421],
+};
 
 export async function buildCutouts(img, items) {
-  if (items.some(([, , key]) => key === "turtle") && !repairImage) {
-    const repair = new Image();
-    repair.src = new URL("assets/mvr-turtle-letter-repair.webp", document.baseURI);
-    await repair.decode();
-    repairImage = repair;
+  const name = img.getAttribute("src").split("/").at(-1).split(".")[0];
+  const darkBand = stampBands[name];
+  const needsRepair = darkBand || name === "mvr-turtle" || name === "mvr-shark";
+  let repair;
+  if (needsRepair) {
+    repair = repairImages.get(name);
+    if (!repair) {
+      repair = new Image();
+      repair.src = new URL(`assets/${name}-letter-repair.webp`, document.baseURI);
+      await repair.decode();
+      repairImages.set(name, repair);
+    }
   }
-  return items.map(([title, hint, shape]) => ({
+  return items.map(([title, hint, shape], index) => ({
     title, hint,
     ...cutout(img, typeof shape === "string" ? turtleOutlines[shape] : noteOutline(shape),
-      shape === "turtle" ? repairImage : undefined),
+      index === 0 ? repair : undefined, index === 0 ? darkBand : undefined),
   }));
 }
