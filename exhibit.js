@@ -1,50 +1,65 @@
 const gallery = document.querySelector(".gallery");
 const track = document.querySelector(".track");
 const slides = [...track.children];
-const markers = document.querySelector(".markers");
-const buttons = [...markers.querySelectorAll("button")];
+const stage = document.querySelector(".stage");
+const toolbar = document.querySelector(".toolbar");
 const play = document.querySelector(".play");
 const playIcon = document.querySelector(".play-icon");
 const playLabel = document.querySelector(".play-label");
 const counter = document.querySelector(".counter");
 const status = document.querySelector("[role=status]");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const picker = document.querySelector(".picker");
+const activities = document.querySelector(".activities");
+const catalogue = document.querySelector(".catalogue");
+const cover = document.querySelector(".library-cover");
+const library = document.querySelector("#library");
+const enter = document.querySelector("#enter");
 const duration = 9000;
+let scene;
 let current = 0;
 let playing = !reducedMotion.matches;
 let playbackTimer;
 let settleTimer;
 let lastScroll = 0;
+let coverTimer;
+let resumeAfterCover;
 
 function schedule() {
   clearTimeout(playbackTimer);
-  delete markers.dataset.playing;
-  if (!playing || document.hidden) return;
-  // 重新進場時，讓進度條與計時器同時歸零。
-  void markers.offsetWidth;
-  markers.dataset.playing = "";
+  delete toolbar.dataset.playing;
+  scene?.motion(playing && cover.hidden, reducedMotion.matches);
+  if (!playing || document.hidden || !cover.hidden) return;
+  // 換頁時讓進度條與播放計時同步歸零。
+  void toolbar.offsetWidth;
+  toolbar.dataset.playing = "";
   playbackTimer = setTimeout(() => show(current + 1), duration);
 }
 
-function update(index, announce = false) {
+function update(index, announce = false, direction = 1, animate = false) {
   current = index;
   slides.forEach((slide, position) => {
     const active = position === current;
     slide.classList.toggle("is-current", active);
     slide.inert = !active;
-    if (active) buttons[position].setAttribute("aria-current", "true");
-    else buttons[position].removeAttribute("aria-current");
+    if (!active) slide.classList.remove("has-flown");
   });
+  const slide = slides[current];
+  slide.querySelector("img").loading = "eager";
+  slides[(current + 1) % slides.length].querySelector("img").loading = "eager";
+  stage.style.setProperty("--stage-accent", slide.style.getPropertyValue("--accent"));
+  scene?.display(slide, direction, animate && !reducedMotion.matches);
   counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
-  if (announce) status.textContent = `第 ${current + 1} 張，共 ${slides.length} 張。${slides[current].dataset.name}`;
+  if (announce) status.textContent = `第 ${current + 1} 張，共 ${slides.length} 張。${slide.dataset.name}`;
   schedule();
 }
 
 function show(index, announce = false) {
   const next = (index + slides.length) % slides.length;
+  if (next === current) return;
   track.scrollLeft = slides[next].offsetLeft;
   lastScroll = track.scrollLeft;
-  update(next, announce);
+  update(next, announce, Math.sign(index - current), true);
 }
 
 function setPlayback(enabled) {
@@ -63,7 +78,6 @@ function browse(index) {
 play.addEventListener("click", () => setPlayback(!playing));
 document.querySelector("#previous").addEventListener("click", () => browse(current - 1));
 document.querySelector("#next").addEventListener("click", () => browse(current + 1));
-buttons.forEach((button, index) => button.addEventListener("click", () => browse(index)));
 gallery.addEventListener("focusin", ({ target }) => {
   if (target.matches(":focus-visible") && target !== play) setPlayback(false);
 });
@@ -86,16 +100,97 @@ track.addEventListener("scroll", () => {
 if ("onscrollend" in track) track.addEventListener("scrollend", settleScroll);
 
 document.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || picker.open || activities.open || !cover.hidden) return;
   if (event.target.closest("a, button")) return;
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
     browse(current + (event.key === "ArrowRight" ? 1 : -1));
   }
 });
-document.addEventListener("visibilitychange", schedule);
+
+document.querySelector("#choose").addEventListener("click", () => {
+  setPlayback(false);
+  if (!catalogue.childElementCount) {
+    slides.forEach((slide, index) => {
+      const button = document.createElement("button");
+      const image = document.createElement("img");
+      image.src = slide.querySelector("img").src;
+      image.alt = "";
+      image.loading = "lazy";
+      const label = document.createElement("span");
+      label.textContent = slide.dataset.name.replaceAll("，", " · ");
+      button.append(image, label);
+      button.addEventListener("click", () => {
+        picker.close();
+        browse(index);
+      });
+      catalogue.append(button);
+    });
+  }
+  [...catalogue.children].forEach((button, index) => {
+    if (index === current) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  });
+  picker.showModal();
+  catalogue.children[current].scrollIntoView({ block: "nearest" });
+});
+
+document.querySelector("#learn").addEventListener("click", () => {
+  setPlayback(false);
+  const slide = slides[current];
+  document.querySelector(".activity-note").textContent = slide.dataset.name.replaceAll("，", " · ");
+  const content = slide.querySelector(".activity").content.cloneNode(true);
+  document.querySelector("#activity-content").replaceChildren(content);
+  const picture = document.querySelector("#activity-image");
+  const source = slide.querySelector("img");
+  picture.src = source.src;
+  picture.alt = source.alt;
+  activities.showModal();
+});
+function openLibrary() {
+  resumeAfterCover = playing;
+  cover.hidden = false;
+  track.inert = true;
+  toolbar.inert = true;
+  if (!reducedMotion.matches) coverTimer = setTimeout(() => closeLibrary(false), 4700);
+  schedule();
+}
+
+function closeLibrary(manual) {
+  clearTimeout(coverTimer);
+  cover.hidden = true;
+  track.inert = false;
+  toolbar.inert = false;
+  if (manual) play.focus();
+  if (resumeAfterCover) setPlayback(true);
+  if (!reducedMotion.matches && !document.hidden) scene?.display(slides[current], 1, true);
+}
+
+library.hidden = false;
+library.addEventListener("click", () => {
+  if (!cover.hidden) return;
+  openLibrary();
+  enter.focus();
+});
+enter.addEventListener("focus", () => clearTimeout(coverTimer));
+enter.addEventListener("click", () => closeLibrary(true));
+document.addEventListener("visibilitychange", () => {
+  clearTimeout(coverTimer);
+  if (!cover.hidden && !reducedMotion.matches && !document.hidden && document.activeElement !== enter) {
+    coverTimer = setTimeout(() => closeLibrary(false), 4700);
+  }
+  schedule();
+});
 reducedMotion.addEventListener("change", ({ matches }) => {
-  if (matches) setPlayback(false);
+  if (matches) {
+    clearTimeout(coverTimer);
+    resumeAfterCover = false;
+    setPlayback(false);
+  }
+  else {
+    initScene();
+    schedule();
+  }
 });
 
 const fullscreen = document.querySelector(".fullscreen");
@@ -115,7 +210,24 @@ if (document.fullscreenEnabled && board.requestFullscreen) {
     fullscreenLabel.textContent = document.fullscreenElement ? "退出全螢幕" : "全螢幕";
   });
 }
-markers.style.setProperty("--duration", `${duration}ms`);
-document.querySelector(".toolbar").hidden = false;
+
+function initScene() {
+  if (scene || reducedMotion.matches || location.protocol === "file:") return;
+  scene = window.createCurrencyScene?.(stage);
+  scene?.display(slides[current], 1, false);
+  scene?.motion(playing && cover.hidden, false);
+  const first = slides[current];
+  if (scene && current === 0 && playing && cover.hidden) {
+    first.querySelector("img").decode().then(() => {
+      if (current === 0 && playing && cover.hidden && !reducedMotion.matches && !document.hidden) scene.display(first, 1, true);
+    }).catch(() => {});
+  }
+}
+
+toolbar.style.setProperty("--duration", `${duration}ms`);
+toolbar.hidden = false;
 update(0);
 setPlayback(playing);
+if (!reducedMotion.matches && location.hash !== "#show") openLibrary();
+// 先呈現可用的票面與控制，再初始化 WebGL。
+requestAnimationFrame(() => initScene());

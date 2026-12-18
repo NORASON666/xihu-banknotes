@@ -1,0 +1,13 @@
+{
+  "name": "xihu-banknotes",
+  "private": true,
+  "scripts": {
+    "build": "esbuild scene.js --bundle --minify --format=iife --legal-comments=eof --outfile=scene.bundle.js"
+  },
+  "dependencies": {
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1"
+  }
+}
