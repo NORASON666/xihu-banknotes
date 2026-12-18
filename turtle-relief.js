@@ -1,20 +1,27 @@
 import {
-  AdditiveBlending, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, Float32BufferAttribute,
-  Group, Mesh, MeshBasicMaterial, Points, PointsMaterial,
+  AdditiveBlending, BufferGeometry, Color, DynamicDrawUsage, Float32BufferAttribute,
+  Group, Points, ShaderMaterial,
 } from "three";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 
 // 控制點採用票樣圖上的像素。每個物件的三軸使用同一比例旋轉，再映射回票面。
-const turtleParts = [
-  // 頸部、頭與眼睛。
-  [[485, 133, 0, 20, 10], [477, 113, 3, 20, 14], [453, 96, 4, 24, 20], [425, 92, 5, 10, 9], [404, 93, 7, 2, 2]],
-  // 兩支前鰭與後鰭，逐節縮小橫切面。
-  [[557, 175, 0, 24, 13], [578, 230, -9, 27, 10], [622, 270, -11, 24, 7], [682, 304, -2, 20, 5], [728, 321, 6, 12, 3], [747, 325, 5, 1, 1]],
-  [[495, 140, -10, 15, 9], [464, 149, -12, 17, 7], [414, 170, -10, 14, 5], [373, 198, -3, 10, 3], [351, 213, 1, 2, 1]],
-  [[646, 156, -9, 21, 10], [675, 156, -10, 17, 6], [702, 176, -4, 13, 4], [718, 188, 1, 2, 1]],
-  [[634, 188, -9, 10, 5], [657, 199, -4, 6, 3], [677, 208, 0, 1, 1]],
+// 依海龜票樣描出圓頭、頸部和鰭緣。每節包含兩側鰭緣、離開紙面的高度與厚度。
+const headOutline = [
+  [402, 95, 27], [405, 86, 34], [415, 78, 40], [429, 72, 44], [443, 69, 42],
+  [458, 70, 39], [473, 77, 34], [485, 88, 29], [499, 105, 18], [501, 121, 11],
+  [492, 136, 7], [478, 140, 8], [462, 134, 13], [447, 127, 19], [431, 120, 24],
+  [416, 112, 28], [406, 104, 27], [402, 95, 27],
+];
+const flippers = [
+  [[514, 150, 546, 151, 14, 10], [535, 201, 585, 180, 11, 12], [562, 244, 622, 221, 3, 9],
+    [595, 282, 661, 255, -7, 8], [637, 307, 706, 285, -5, 7], [692, 325, 738, 307, 3, 4], [737, 329, 745, 322, 8, 1]],
+  [[503, 138, 510, 156, 0, 7], [474, 139, 495, 165, -3, 8],
+    [447, 142, 475, 164, -6, 9], [424, 152, 452, 177, -14, 8], [396, 167, 422, 188, -16, 6],
+    [369, 192, 391, 205, -12, 4], [350, 211, 360, 218, -5, 1]],
+  [[643, 151, 655, 167, -12, 6], [680, 152, 687, 177, -13, 5], [708, 170, 716, 188, -7, 3], [726, 181, 728, 185, -4, 1]],
+  [[630, 192, 640, 207, -19, 6], [657, 200, 665, 212, -14, 4], [681, 212, 685, 218, -8, 1]],
 ];
 
 const coralParts = [
@@ -62,12 +69,36 @@ function smoothSections(sections) {
   return result;
 }
 
-function buildFeature(name, center, parts, hue, glow) {
+function dotMaterial(color, size) {
+  // 點的圓形和光暈直接由座標計算，不載入貼圖。
+  return new ShaderMaterial({
+    transparent: true, depthWrite: false, blending: AdditiveBlending,
+    uniforms: { hue: { value: color }, alpha: { value: 0 }, size: { value: size } },
+    vertexShader: `
+      uniform float size;
+      void main() {
+        gl_PointSize = size;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 hue;
+      uniform float alpha;
+      void main() {
+        float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
+        float core = 1.0 - smoothstep(0.16, 0.46, r);
+        float halo = 1.0 - smoothstep(0.18, 1.0, r);
+        gl_FragColor = vec4(hue, (core * 0.73 + halo * 0.27) * alpha);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+}
+
+function buildFeature(name, center, parts, hue) {
   const group = new Group();
   const object = new Group();
   group.add(object);
-  const vertices = [];
-  const indices = [];
   const strokes = [];
   const strengths = [];
   const joints = [];
@@ -82,20 +113,6 @@ function buildFeature(name, center, parts, hue, glow) {
     }
     if (markEvery) {
       for (let i = 0; i < points.length; i += markEvery) joints.push(...points[i]);
-    }
-  }
-
-  function connect(rings, sides) {
-    const offset = vertices.length / 3;
-    for (const ring of rings) {
-      for (const point of ring) vertices.push(...relative(point));
-    }
-    for (let row = 0; row < rings.length - 1; row += 1) {
-      for (let i = 0; i < sides; i += 1) {
-        const a = offset + row * sides + i;
-        const b = offset + row * sides + (i + 1) % sides;
-        indices.push(a, a + sides, b, b, a + sides, b + sides);
-      }
     }
   }
 
@@ -114,87 +131,96 @@ function buildFeature(name, center, parts, hue, glow) {
 
   if (name === "turtle") {
     function shellPoint(u, v, z) {
-      return [594 + 108 * u * .94 - 61 * v * .345, 138 + 108 * u * .345 + 61 * v * .94, z];
+      const x = 109 * u;
+      const y = 62 * v * (1 - .16 * u);
+      return [595 + x * .952 - y * .306, 138 + x * .306 + y * .952, z];
     }
     const sides = 48;
     const angles = Array.from({ length: sides }, (_, i) => i / sides * 2 * Math.PI);
-    const latitudes = [1.561, 1.38, 1.15, .9, .65, .42, .23, 0, -.22, -.46, -.77, -1.2, -1.56];
+    const latitudes = [1.42, 1.17, .91, .67, .43, .20, 0, -.26, -.63, -1.15];
     const rings = latitudes.map((lat) => angles.map((angle) =>
-      shellPoint(Math.cos(lat) * Math.cos(angle), Math.cos(lat) * Math.sin(angle), Math.sin(lat) * (lat > 0 ? 62 : 24))));
-    connect(rings, sides);
-    // 主輪廓用較亮的雙圈，較淡的縱線留出空間給龜殼上的甲片。
-    for (const level of [4, 6, 7, 8, 9]) {
+      shellPoint(Math.cos(lat) * Math.cos(angle), Math.cos(lat) * Math.sin(angle), Math.sin(lat) * (lat > 0 ? 58 : 25))));
+    // 前緣、腹甲和甲片分出線條亮度，保留弧面深度與海龜輪廓。
+    for (const [level, strength] of [[3, .23], [5, .32], [6, .97], [7, .46], [8, .25]]) {
       const ring = rings[level];
-      stroke([...ring, ring[0]], level === 7 ? 1 : .44, level === 7 ? 6 : 0);
+      stroke([...ring, ring[0]], strength, level === 6 ? 8 : 0);
     }
-    for (let i = 0; i < sides; i += 6) stroke(rings.map((ring) => ring[i]), .29);
-    const scuteOutline = [[-.20, -.10], [-.12, -.23], [.12, -.23], [.20, -.10], [.12, .18], [-.12, .18]];
-    for (const [cx, cy] of [[-.53, 0], [-.18, 0], [.17, 0], [.52, 0], [-.35, -.39], [0, -.41], [.35, -.39],
-      [-.35, .37], [0, .39], [.35, .37]]) {
+    for (let i = 0; i < sides; i += 8) stroke(rings.map((ring) => ring[i]), .25);
+    const scuteOutline = [[-.20, -.05], [-.13, -.22], [.10, -.22], [.21, -.07], [.13, .18], [-.10, .18]];
+    for (const [cx, cy] of [[-.54, 0], [-.18, 0], [.17, 0], [.53, 0], [-.36, -.40], [0, -.39], [.37, -.38],
+      [-.36, .37], [0, .38], [.37, .37]]) {
       const path = [...scuteOutline, scuteOutline[0]].map(([dx, dy]) => {
         const u = cx + dx;
         const v = cy + dy;
-        return shellPoint(u, v, 3 + 62 * Math.sqrt(1 - u ** 2 - v ** 2));
+        return shellPoint(u, v, 1 + 58 * Math.sqrt(1 - u ** 2 - v ** 2));
       });
-      stroke(path, .85, 3);
+      stroke(path, .72, 3);
     }
-    const eye = Array.from({ length: 17 }, (_, i) => {
-      const angle = i / 16 * 2 * Math.PI;
-      return [437 + Math.cos(angle) * 7, 88 + Math.sin(angle) * 5, 23];
+
+    stroke(smoothSections(headOutline), .98);
+    const lowerHead = headOutline.slice(8).map(([x, y, z]) => [x + 3, y + 3, z - 21]);
+    stroke(smoothSections(lowerHead), .44);
+    for (const i of [1, 4, 7]) stroke([lowerHead[i], headOutline[i + 8]], .44);
+    stroke(smoothSections([[404, 100, 28], [416, 106, 32], [429, 110, 33], [442, 113, 29], [450, 114, 24]]), .87);
+    stroke([[449, 72, 42], [454, 83, 47], [468, 88, 39], [476, 102, 34], [469, 116, 25], [476, 134, 13]], .48);
+    const eye = Array.from({ length: 21 }, (_, i) => {
+      const angle = i / 20 * 2 * Math.PI;
+      return [434 + Math.cos(angle) * 8, 87 + Math.sin(angle) * 5, 47];
     });
     stroke(eye, 1);
-    joints.push(...relative([437, 88, 25]));
+    joints.push(...relative([435, 87, 49]));
+
+    for (const [index, sections] of flippers.entries()) {
+      const near = index === 0;
+      const strength = index < 2 ? .94 : .47;
+      const ring = sections.map(([lx, ly, rx, ry, z, depth]) => [
+        [lx, ly, z], [rx, ry, z - 2],
+        [(lx + rx) / 2, (ly + ry) / 2, z + depth],
+        [(lx + rx) / 2, (ly + ry) / 2, z - depth],
+      ]);
+      stroke(smoothSections(ring.map((section) => section[0])), strength, near ? 6 : 0);
+      stroke(smoothSections(ring.map((section) => section[1])), strength, near ? 6 : 0);
+      stroke(smoothSections(ring.map((section) => section[2])), strength * .58);
+      stroke(smoothSections(ring.map((section) => section[3])), strength * .29);
+      for (let i = 1; i < ring.length; i += 1) {
+        const [left, right, ridge, keel] = ring[i];
+        stroke([left, ridge, right, keel, left], strength * .35);
+      }
+    }
   }
   for (const sections of parts) {
     const profile = name === "number" ? sections : smoothSections(sections);
     const sides = 12;
     const rings = tube(profile, sides);
-    connect(rings, sides);
     for (let i = 0; i < sides; i += 3) stroke(rings.map((ring) => ring[i]), i === 3 || i === 9 ? 1 : .60, 6);
     const interval = name === "number" ? 2 : 4;
     for (let i = 1; i < rings.length; i += interval) stroke([...rings[i], rings[i][0]], .48);
   }
 
-  // 深度遮罩只決定哪些線在前方，沒有可見的填色表面。
-  const maskGeometry = new BufferGeometry();
-  maskGeometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-  maskGeometry.setIndex(indices);
-  const occluder = new Mesh(maskGeometry, new MeshBasicMaterial({
-    transparent: true, colorWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2,
-  }));
-  occluder.renderOrder = 4;
-  object.add(occluder);
-
   const frame = new LineSegmentsGeometry();
   frame.setPositions(strokes);
   frame.setColors(strengths);
-  const lineOptions = { color, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending };
-  const front = new LineMaterial({ ...lineOptions, linewidth: 1.65 });
-  const back = new LineMaterial({ ...lineOptions, linewidth: 1, depthTest: false });
-  const visibleEdges = new LineSegments2(frame, front);
-  const hiddenEdges = new LineSegments2(frame, back);
-  visibleEdges.renderOrder = 6;
-  hiddenEdges.renderOrder = 5;
-  object.add(visibleEdges, hiddenEdges);
+  const lines = new LineMaterial({
+    color, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, linewidth: 1.60,
+  });
+  const wire = new LineSegments2(frame, lines);
+  wire.renderOrder = 6;
+  object.add(wire);
 
   const stars = new BufferGeometry();
   stars.setAttribute("position", new Float32BufferAttribute(joints, 3));
-  const shine = new PointsMaterial({
-    color, size: 7.4, sizeAttenuation: false, map: glow, transparent: true, blending: AdditiveBlending, depthWrite: false,
-  });
+  const shine = dotMaterial(color, 7.0);
   const fixedPoints = new Points(stars, shine);
   fixedPoints.renderOrder = 7;
   object.add(fixedPoints);
 
   const specks = new BufferGeometry();
   const targets = [];
-  const stride = name === "number" ? 2 : 3;
-  for (let i = 0; i < vertices.length; i += stride * 3) targets.push(...vertices.slice(i, i + 3));
+  const stride = Math.max(3, Math.ceil(strokes.length / (3 * 330)));
+  for (let i = 0; i < strokes.length; i += stride * 3) targets.push(...strokes.slice(i, i + 3));
   const particles = new Float32BufferAttribute(targets.length, 3).setUsage(DynamicDrawUsage);
   specks.setAttribute("position", particles);
-  const light = new PointsMaterial({
-    color, size: 7.4, sizeAttenuation: false, map: glow, transparent: true, blending: AdditiveBlending, depthWrite: false,
-  });
+  const light = dotMaterial(color, 7.0);
   const points = new Points(specks, light);
   points.frustumCulled = false;
   points.renderOrder = 7;
@@ -206,13 +232,13 @@ function buildFeature(name, center, parts, hue, glow) {
     incoming.push([Math.cos(angle) * distance, Math.sin(angle) * distance * .72, (i * 37 % 360) - 180, (i % 29) * .018]);
   }
 
-  return { center, group, object, occluder, front, back, shine, light, particles, targets, incoming };
+  return { center, group, object, lines, shine, light, particles, targets, incoming };
 }
 
-export function buildReliefs(glow) {
+export function buildReliefs() {
   return [
-    buildFeature("turtle", [552, 155], turtleParts, "#7bffe7", glow),
-    buildFeature("coral", [540, 287], coralParts, "#ffd076", glow),
-    buildFeature("number", [100, 62], numeralPaths.map((path) => path.map(([x, y]) => [x, y, 0, 5.0, 12])), "#b6ddff", glow),
+    buildFeature("turtle", [552, 155], [], "#7bffe7"),
+    buildFeature("coral", [540, 287], coralParts, "#ffd076"),
+    buildFeature("number", [100, 62], numeralPaths.map((path) => path.map(([x, y]) => [x, y, 0, 5.0, 12])), "#b6ddff"),
   ];
 }

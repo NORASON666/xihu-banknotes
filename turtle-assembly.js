@@ -1,6 +1,5 @@
 import {
-  AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, Group, LineBasicMaterial,
-  LineSegments, Mesh, MeshBasicMaterial,
+  AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, Group, LineBasicMaterial, LineSegments,
 } from "three";
 import { buildReliefs } from "./turtle-relief.js";
 
@@ -62,17 +61,11 @@ function ease(from, to, time) {
   return t * t * (3 - 2 * t);
 }
 
-export function buildTurtleAssembly(paperGeometry, glow, cue) {
+export function buildTurtleAssembly(cue) {
   const group = new Group();
   const cueTitle = cue.querySelector("strong");
   const cueDetail = cue.querySelector("span");
   let activeCue;
-  const plateMaterial = new MeshBasicMaterial({ color: 0x0a2639, transparent: true, depthWrite: false });
-  const plate = new Mesh(paperGeometry, plateMaterial);
-  plate.position.z = -.003;
-  plate.renderOrder = 1;
-  group.add(plate);
-
   const vertices = [];
   const colors = [];
   for (const [hue, paths] of contours) {
@@ -95,9 +88,9 @@ export function buildTurtleAssembly(paperGeometry, glow, cue) {
   wireframe.renderOrder = 3;
   group.add(wireframe);
 
-  const reliefs = buildReliefs(glow);
+  const reliefs = buildReliefs();
   const positions = [
-    { x: -.04, y: -.08, scale: 1.53, endX: -.29, endY: -.02, endScale: .69 },
+    { x: -.04, y: -.035, scale: 1.38, endX: -.29, endY: -.02, endScale: .69 },
     { x: .06, y: -.11, scale: 2.85, endX: .32, endY: -.17, endScale: 1.40 },
     { x: .045, y: -.04, scale: 2.00, endX: .045, endY: .10, endScale: 1.44 },
   ];
@@ -136,12 +129,11 @@ export function buildTurtleAssembly(paperGeometry, glow, cue) {
       group.position.copy(paper.position);
       group.rotation.copy(paper.rotation);
       group.scale.set(paper.scale.x, paper.scale.y, paper.scale.y);
-      plateMaterial.opacity = ease(15.15, 16.65, time) * .97;
       wireMaterial.opacity = ease(16.05, 16.95, time) * (1 - ease(17.8, 18.9, time));
 
       for (const [index, relief] of reliefs.entries()) {
         const { x, y, scale, endX, endY, endScale } = positions[index];
-        const { center, object, occluder, front, back, shine, light, particles, targets, incoming } = relief;
+        const { center, object, lines, shine, light, particles, targets, incoming } = relief;
         const localTime = time - cues[index][0];
         const next = cues[index + 1][0];
         const stepAside = ease(next - .15, next + 1.25, time);
@@ -155,20 +147,19 @@ export function buildTurtleAssembly(paperGeometry, glow, cue) {
           (.27 - stepAside * .10) * (1 - landing) + .006,
         );
         object.rotation.set(
-          (-.39 + .87 * turn) * (1 - flatten),
-          direction * (-.62 + 1.17 * turn) * (1 - flatten),
+          (index === 0 ? -.12 + .57 * turn : -.39 + .87 * turn) * (1 - flatten),
+          direction * (index === 0 ? -.38 + .84 * turn : -.62 + 1.17 * turn) * (1 - flatten),
           (.13 - .27 * turn) * (1 - flatten),
         );
         const displaySize = scale + (endScale - scale) * stepAside;
         const size = displaySize + (1 - displaySize) * landing;
         object.scale.set(size, size, size * (1 - flatten * .994));
         const visibility = ease(.30, 1.37, localTime) * (1 - ease(16.22, 16.98, time));
-        front.opacity = visibility * .84;
-        back.opacity = visibility * .31;
-        shine.opacity = visibility * .88;
-        occluder.visible = visibility > .12;
-        light.opacity = ease(0, .20, localTime) * (1 - ease(.85, 1.6, localTime));
-        if (!light.opacity) continue;
+        lines.opacity = visibility * .96;
+        shine.uniforms.alpha.value = visibility * .85;
+        const flying = ease(0, .20, localTime) * (1 - ease(.85, 1.6, localTime));
+        light.uniforms.alpha.value = flying;
+        if (!flying) continue;
         for (let i = 0; i < incoming.length; i += 1) {
           const [dx, dy, dz, stagger] = incoming[i];
           const rest = 1 - ease(stagger, .85 + stagger * .45, localTime);

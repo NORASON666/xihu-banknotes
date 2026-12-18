@@ -71,7 +71,7 @@ function buildScene(stage) {
   paper.renderOrder = 2;
   paper.visible = false;
   scene.add(paper);
-  const assembly = buildTurtleAssembly(paperGeometry, sparkMaterial.map, stage.querySelector(".assembly-cue"));
+  const assembly = buildTurtleAssembly(stage.querySelector(".assembly-cue"));
   scene.add(assembly.group);
   const textures = new Map();
   let preparation = 0;
