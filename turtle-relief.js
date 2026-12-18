@@ -1,7 +1,10 @@
 import {
-  AdditiveBlending, BufferGeometry, Color, DynamicDrawUsage, Float32BufferAttribute,
-  Group, Mesh, MeshStandardMaterial, Points, PointsMaterial,
+  AdditiveBlending, BufferGeometry, Color, DoubleSide, DynamicDrawUsage, Float32BufferAttribute,
+  Group, Mesh, MeshBasicMaterial, Points, PointsMaterial,
 } from "three";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 
 // 控制點採用票樣圖上的像素。每個物件的三軸使用同一比例旋轉，再映射回票面。
 const turtleParts = [
@@ -35,14 +38,6 @@ const numeralPaths = [
   ]),
 ];
 
-const scutes = [
-  [-.70, 0], [-.36, 0], [0, 0], [.36, 0], [.70, 0],
-  [-.65, -.50], [-.20, -.51], [.25, -.52], [.63, -.49],
-  [-.65, .50], [-.20, .51], [.25, .52], [.63, .49],
-];
-const shellColors = ["#9f9f57", "#78833d", "#c0a05c", "#83954b", "#b79b50"].map((hue) => new Color(hue));
-const seam = new Color("#4b5530");
-
 function smoothSections(sections) {
   const result = [sections[0]];
   for (let i = 0; i < sections.length - 1; i += 1) {
@@ -73,27 +68,33 @@ function buildFeature(name, center, parts, hue, glow) {
   group.add(object);
   const vertices = [];
   const indices = [];
-  const colors = [];
-  const colorSample = new Color();
-  const hueColor = new Color(hue);
-  const bodyColor = new Color(name === "turtle" ? "#63876a" : hue);
+  const strokes = [];
+  const strengths = [];
+  const joints = [];
+  const color = new Color(hue);
+  const relative = ([x, y, z]) => [x - center[0], center[1] - y, z];
 
-  function joinRings(rings, sides, getColor, reverse = false) {
+  function stroke(path, strength, markEvery = 0) {
+    const points = path.map(relative);
+    for (let i = 1; i < points.length; i += 1) {
+      strokes.push(...points[i - 1], ...points[i]);
+      for (let j = 0; j < 2; j += 1) strengths.push(strength, strength, strength);
+    }
+    if (markEvery) {
+      for (let i = 0; i < points.length; i += markEvery) joints.push(...points[i]);
+    }
+  }
+
+  function connect(rings, sides) {
     const offset = vertices.length / 3;
     for (const ring of rings) {
-      for (const [x, y, z, u, v] of ring) {
-        vertices.push(x - center[0], center[1] - y, z);
-        const color = getColor ? getColor(u, v, z) : bodyColor;
-        colors.push(color.r, color.g, color.b);
-      }
+      for (const point of ring) vertices.push(...relative(point));
     }
-    for (let row = 0; row < rings.length; row += 1) {
+    for (let row = 0; row < rings.length - 1; row += 1) {
       for (let i = 0; i < sides; i += 1) {
         const a = offset + row * sides + i;
         const b = offset + row * sides + (i + 1) % sides;
-        if (row === rings.length - 1) continue;
-        if (reverse) indices.push(a, b, a + sides, b, b + sides, a + sides);
-        else indices.push(a, a + sides, b, b, a + sides, b + sides);
+        indices.push(a, a + sides, b, b, a + sides, b + sides);
       }
     }
   }
@@ -112,61 +113,88 @@ function buildFeature(name, center, parts, hue, glow) {
   }
 
   if (name === "turtle") {
-    // 半球龜殼以經緯網建模。最外一圈接到有弧度的腹甲。
-    const rings = [];
-    const sides = 80;
-    const latitudes = Array.from({ length: 36 }, (_, i) => 1.568 * (1 - i / 35)).concat([-.2, -.46, -.92, -1.56]);
-    for (const latitude of latitudes) {
-      rings.push(Array.from({ length: sides }, (_, i) => {
-        const angle = i / sides * 2 * Math.PI;
-        const u = 108 * Math.cos(latitude) * Math.cos(angle);
-        const v = 61 * Math.cos(latitude) * Math.sin(angle);
-        return [594 + u * .94 - v * .345, 138 + u * .345 + v * .94, Math.sin(latitude) * (latitude > 0 ? 62 : 24), u / 108, v / 61];
-      }));
+    function shellPoint(u, v, z) {
+      return [594 + 108 * u * .94 - 61 * v * .345, 138 + 108 * u * .345 + 61 * v * .94, z];
     }
-    joinRings(rings, sides, (u, v, z) => {
-      if (z < 0) return colorSample.set("#b4a271");
-      let nearest = Infinity;
-      let next = Infinity;
-      let cell = 0;
-      for (let i = 0; i < scutes.length; i += 1) {
-        const [cx, cy] = scutes[i];
-        const dist = (u - cx) ** 2 + .60 * (v - cy) ** 2;
-        if (dist < nearest) {
-          next = nearest;
-          nearest = dist;
-          cell = i;
-        } else if (dist < next) next = dist;
-      }
-      const border = Math.min(1, (next - nearest) / .022);
-      return colorSample.copy(seam).lerp(shellColors[cell % shellColors.length], border);
-    }, true);
-    // 深色的眼睛嵌入頭部表面，轉動時仍看得見眼球的弧度。
-    const eye = [[427, 87, 15, 1, 1], [431, 89, 20, 5, 4], [437, 91, 21, 5, 4], [442, 92, 14, 1, 1]];
-    joinRings(tube(eye, 12), 12, () => colorSample.set("#142923"));
+    const sides = 48;
+    const angles = Array.from({ length: sides }, (_, i) => i / sides * 2 * Math.PI);
+    const latitudes = [1.561, 1.38, 1.15, .9, .65, .42, .23, 0, -.22, -.46, -.77, -1.2, -1.56];
+    const rings = latitudes.map((lat) => angles.map((angle) =>
+      shellPoint(Math.cos(lat) * Math.cos(angle), Math.cos(lat) * Math.sin(angle), Math.sin(lat) * (lat > 0 ? 62 : 24))));
+    connect(rings, sides);
+    // 主輪廓用較亮的雙圈，較淡的縱線留出空間給龜殼上的甲片。
+    for (const level of [4, 6, 7, 8, 9]) {
+      const ring = rings[level];
+      stroke([...ring, ring[0]], level === 7 ? 1 : .44, level === 7 ? 6 : 0);
+    }
+    for (let i = 0; i < sides; i += 6) stroke(rings.map((ring) => ring[i]), .29);
+    const scuteOutline = [[-.20, -.10], [-.12, -.23], [.12, -.23], [.20, -.10], [.12, .18], [-.12, .18]];
+    for (const [cx, cy] of [[-.53, 0], [-.18, 0], [.17, 0], [.52, 0], [-.35, -.39], [0, -.41], [.35, -.39],
+      [-.35, .37], [0, .39], [.35, .37]]) {
+      const path = [...scuteOutline, scuteOutline[0]].map(([dx, dy]) => {
+        const u = cx + dx;
+        const v = cy + dy;
+        return shellPoint(u, v, 3 + 62 * Math.sqrt(1 - u ** 2 - v ** 2));
+      });
+      stroke(path, .85, 3);
+    }
+    const eye = Array.from({ length: 17 }, (_, i) => {
+      const angle = i / 16 * 2 * Math.PI;
+      return [437 + Math.cos(angle) * 7, 88 + Math.sin(angle) * 5, 23];
+    });
+    stroke(eye, 1);
+    joints.push(...relative([437, 88, 25]));
   }
   for (const sections of parts) {
     const profile = name === "number" ? sections : smoothSections(sections);
-    joinRings(tube(profile, 16), 16);
+    const sides = 12;
+    const rings = tube(profile, sides);
+    connect(rings, sides);
+    for (let i = 0; i < sides; i += 3) stroke(rings.map((ring) => ring[i]), i === 3 || i === 9 ? 1 : .60, 6);
+    const interval = name === "number" ? 2 : 4;
+    for (let i = 1; i < rings.length; i += interval) stroke([...rings[i], rings[i][0]], .48);
   }
 
-  const surface = new BufferGeometry();
-  surface.setAttribute("position", new Float32BufferAttribute(vertices, 3));
-  surface.setIndex(indices);
-  surface.setAttribute("color", new Float32BufferAttribute(colors, 3));
-  surface.computeVertexNormals();
-  const skin = new MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: .52, metalness: .12 });
-  const body = new Mesh(surface, skin);
-  body.renderOrder = 5;
-  object.add(body);
+  // 深度遮罩只決定哪些線在前方，沒有可見的填色表面。
+  const maskGeometry = new BufferGeometry();
+  maskGeometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  maskGeometry.setIndex(indices);
+  const occluder = new Mesh(maskGeometry, new MeshBasicMaterial({
+    transparent: true, colorWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2,
+  }));
+  occluder.renderOrder = 4;
+  object.add(occluder);
+
+  const frame = new LineSegmentsGeometry();
+  frame.setPositions(strokes);
+  frame.setColors(strengths);
+  const lineOptions = { color, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending };
+  const front = new LineMaterial({ ...lineOptions, linewidth: 1.65 });
+  const back = new LineMaterial({ ...lineOptions, linewidth: 1, depthTest: false });
+  const visibleEdges = new LineSegments2(frame, front);
+  const hiddenEdges = new LineSegments2(frame, back);
+  visibleEdges.renderOrder = 6;
+  hiddenEdges.renderOrder = 5;
+  object.add(visibleEdges, hiddenEdges);
+
+  const stars = new BufferGeometry();
+  stars.setAttribute("position", new Float32BufferAttribute(joints, 3));
+  const shine = new PointsMaterial({
+    color, size: 7.4, sizeAttenuation: false, map: glow, transparent: true, blending: AdditiveBlending, depthWrite: false,
+  });
+  const fixedPoints = new Points(stars, shine);
+  fixedPoints.renderOrder = 7;
+  object.add(fixedPoints);
 
   const specks = new BufferGeometry();
-  const stride = name === "number" ? 2 : 8;
   const targets = [];
+  const stride = name === "number" ? 2 : 3;
   for (let i = 0; i < vertices.length; i += stride * 3) targets.push(...vertices.slice(i, i + 3));
   const particles = new Float32BufferAttribute(targets.length, 3).setUsage(DynamicDrawUsage);
   specks.setAttribute("position", particles);
-  const light = new PointsMaterial({ color: hueColor, size: 5.8, sizeAttenuation: false, map: glow, transparent: true, blending: AdditiveBlending, depthWrite: false });
+  const light = new PointsMaterial({
+    color, size: 7.4, sizeAttenuation: false, map: glow, transparent: true, blending: AdditiveBlending, depthWrite: false,
+  });
   const points = new Points(specks, light);
   points.frustumCulled = false;
   points.renderOrder = 7;
@@ -178,13 +206,13 @@ function buildFeature(name, center, parts, hue, glow) {
     incoming.push([Math.cos(angle) * distance, Math.sin(angle) * distance * .72, (i * 37 % 360) - 180, (i % 29) * .018]);
   }
 
-  return { center, group, object, skin, light, particles, targets, incoming };
+  return { center, group, object, occluder, front, back, shine, light, particles, targets, incoming };
 }
 
 export function buildReliefs(glow) {
   return [
-    buildFeature("turtle", [552, 155], turtleParts, "#75ffec", glow),
-    buildFeature("coral", [540, 287], coralParts, "#efa352", glow),
-    buildFeature("number", [100, 62], numeralPaths.map((path) => path.map(([x, y]) => [x, y, 0, 5.0, 12])), "#9cc9ed", glow),
+    buildFeature("turtle", [552, 155], turtleParts, "#7bffe7", glow),
+    buildFeature("coral", [540, 287], coralParts, "#ffd076", glow),
+    buildFeature("number", [100, 62], numeralPaths.map((path) => path.map(([x, y]) => [x, y, 0, 5.0, 12])), "#b6ddff", glow),
   ];
 }

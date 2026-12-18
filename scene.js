@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, CanvasTexture, Color, DirectionalLight, Float32BufferAttribute, Group, HemisphereLight, IcosahedronGeometry, LineBasicMaterial,
+  BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, Group, IcosahedronGeometry, LineBasicMaterial,
   LineLoop, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
   Points, PointsMaterial, Scene, SRGBColorSpace, Texture, Vector3, WebGLRenderer, WireframeGeometry,
 } from "three";
@@ -22,11 +22,6 @@ function buildScene(stage) {
   stage.append(renderer.domElement);
 
   const scene = new Scene();
-  const keyLight = new DirectionalLight(0xffebce, 2.5);
-  keyLight.position.set(-360, 440, 600);
-  const rimLight = new DirectionalLight(0x6cc8ff, 1.5);
-  rimLight.position.set(480, 50, -280);
-  scene.add(new HemisphereLight(0xd7f4ff, 0x584025, 1.7), keyLight, rimLight);
   const camera = new PerspectiveCamera(40, 1, 1, 15000);
   const world = new Group();
   scene.add(world);
@@ -104,6 +99,9 @@ function buildScene(stage) {
     paper.visible = false;
     oldPaper.visible = false;
     assembly.reset();
+    planetMaterial.opacity = .28;
+    sparkMaterial.opacity = .7;
+    rings.children.forEach((ring, index) => { ring.material.opacity = .32 - index * .035; });
   }
 
   function draw(now) {
@@ -140,7 +138,10 @@ function buildScene(stage) {
           oldPaper.visible = false;
         }
         world.position.z = -110 + remaining * -270;
-        sparkMaterial.opacity = .7 + .28 * swing;
+        const ambience = assemble ? 1 - .75 * Math.min(1, t * 32, (1 - t) * 8) : 1;
+        planetMaterial.opacity = .28 * ambience;
+        sparkMaterial.opacity = (.7 + .28 * swing) * ambience;
+        rings.children.forEach((ring, index) => { ring.material.opacity = (.32 - index * .035) * ambience; });
         if (t === 1) endFlight();
       }
       renderer.render(scene, camera);

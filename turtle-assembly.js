@@ -141,7 +141,7 @@ export function buildTurtleAssembly(paperGeometry, glow, cue) {
 
       for (const [index, relief] of reliefs.entries()) {
         const { x, y, scale, endX, endY, endScale } = positions[index];
-        const { center, object, skin, light, particles, targets, incoming } = relief;
+        const { center, object, occluder, front, back, shine, light, particles, targets, incoming } = relief;
         const localTime = time - cues[index][0];
         const next = cues[index + 1][0];
         const stepAside = ease(next - .15, next + 1.25, time);
@@ -162,7 +162,11 @@ export function buildTurtleAssembly(paperGeometry, glow, cue) {
         const displaySize = scale + (endScale - scale) * stepAside;
         const size = displaySize + (1 - displaySize) * landing;
         object.scale.set(size, size, size * (1 - flatten * .994));
-        skin.opacity = ease(.24, 1.18, localTime) * (1 - ease(16.05, 16.95, time));
+        const visibility = ease(.30, 1.37, localTime) * (1 - ease(16.22, 16.98, time));
+        front.opacity = visibility * .84;
+        back.opacity = visibility * .31;
+        shine.opacity = visibility * .88;
+        occluder.visible = visibility > .12;
         light.opacity = ease(0, .20, localTime) * (1 - ease(.85, 1.6, localTime));
         if (!light.opacity) continue;
         for (let i = 0; i < incoming.length; i += 1) {
