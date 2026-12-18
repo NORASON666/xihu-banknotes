@@ -190,11 +190,17 @@ function buildScene(stage) {
     const batch = ++preparation;
     for (const slide of slides) {
       const img = slide.querySelector("img");
-      if (textures.has(img)) {
+      const assemble = slide.dataset.effect === "assemble";
+      if (textures.has(img) && (!assemble || assembly.ready)) {
         onReady?.(slide);
         continue;
       }
-      img.decode().then(() => {
+      img.decode().then(() => assemble ? assembly.prepare(img) : undefined).then(() => {
+        if (batch !== preparation || unavailable || document.hidden) return;
+        if (textures.has(img)) {
+          onReady?.(slide);
+          return;
+        }
         function upload() {
           if (batch !== preparation || unavailable || document.hidden || textures.has(img)) return;
           if (flight) {
@@ -206,7 +212,6 @@ function buildScene(stage) {
           texture.needsUpdate = true;
           renderer.initTexture(texture);
           textures.set(img, texture);
-          if (slide.dataset.effect === "assemble") assembly.prepare(img);
           if (textures.size > 6) {
             const oldest = [...textures].find(([, item]) => item !== paperMaterial.map && item !== oldMaterial.map);
             if (oldest) {

@@ -32,20 +32,26 @@ export function buildTurtleAssembly(paperGeometry, cue) {
   group.add(sheet);
 
   let cutouts;
+  let preparation;
   group.visible = false;
 
   return {
     group,
     get ready() { return Boolean(cutouts); },
     prepare(img) {
-      if (cutouts) return;
-      cutouts = buildCutouts(img).map((cutout) => {
-        const holder = new Group();
-        holder.scale.set(1 / 800, 1 / 375, 1 / 375);
-        holder.add(cutout.frame);
-        group.add(holder);
-        return { ...cutout, holder };
+      preparation ??= buildCutouts(img).then((items) => {
+        cutouts = items.map((cutout) => {
+          const holder = new Group();
+          holder.scale.set(1 / 800, 1 / 375, 1 / 375);
+          holder.add(cutout.frame);
+          group.add(holder);
+          return { ...cutout, holder };
+        });
+      }).catch(() => {
+        // 讓票面在修補圖載入失敗時仍可播放，並允許稍後重試。
+        preparation = undefined;
       });
+      return preparation;
     },
     reset() {
       group.visible = false;

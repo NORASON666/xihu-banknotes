@@ -9,12 +9,16 @@ const outlines = [
       "M401 93 C400 82 413 74 428 70 C442 66 457 69 470 74 C479 78 483 83 489 88 C514 78 539 73 564 71 C597 69 625 83 651 104 C670 119 683 135 696 151 C708 163 713 178 708 190 C704 204 680 212 656 213 C632 215 610 205 590 199 C559 198 534 187 517 173 C502 160 489 150 473 143 C457 138 440 126 426 115 C414 108 403 100 401 93 Z",
       "M523 156 C540 148 565 158 581 174 C600 190 613 215 638 237 C663 261 691 276 717 290 C731 297 744 310 749 322 C752 331 734 335 714 332 C682 328 646 315 617 292 C590 272 574 249 558 225 C548 209 542 192 529 177 C523 168 520 162 523 156 Z",
     ],
-    border: 5,
+    paper: [
+      "M393 96 L398 83 L411 72 L430 62 L455 63 L475 69 L490 82 L515 73 L540 66 L563 65 L581 66 L603 69 L624 79 L647 92 L661 105 L678 116 L692 137 L705 150 L717 170 L718 183 L715 196 L702 209 L682 217 L658 221 L633 218 L613 214 L594 207 L570 207 L544 199 L524 186 L503 167 L488 155 L474 151 L449 138 L427 123 L405 111 Z",
+      "M462 136 L478 129 L489 132 L504 147 L501 159 L483 175 L460 181 L439 185 L416 200 L393 212 L373 220 L355 224 L344 219 L341 211 L356 195 L376 181 L391 168 L415 150 L439 142 Z",
+      "M518 151 L533 145 L551 148 L573 158 L587 171 L608 193 L620 211 L646 234 L671 254 L698 269 L724 285 L740 298 L751 308 L756 322 L750 334 L725 339 L699 335 L672 329 L649 319 L625 305 L606 290 L592 277 L569 251 L556 231 L542 211 L531 189 L518 170 Z",
+    ],
   },
   {
     bounds: [462, 227, 160, 113],
     paths: ["M478 311 C474 304 479 298 486 297 C479 290 473 279 479 275 C484 269 491 276 498 284 C494 271 484 263 490 257 C496 251 505 261 512 273 C509 259 503 251 508 245 C513 240 520 245 527 257 C523 245 528 238 534 238 C540 237 544 245 545 253 C547 243 554 238 560 244 C564 248 561 257 561 263 C567 253 574 247 580 254 C584 260 579 269 575 275 C583 266 590 264 595 271 C599 277 590 287 583 293 C593 286 603 287 607 293 C609 298 601 303 591 307 C602 304 611 304 611 310 C605 316 596 320 587 322 C569 328 550 330 530 327 C509 328 489 322 478 311 Z"],
-    border: 3.3,
+    paper: ["M470 308 L473 301 L479 298 L471 290 L469 279 L475 271 L484 269 L490 272 L484 264 L484 256 L490 250 L499 253 L504 258 L502 247 L506 241 L514 237 L521 242 L522 235 L532 232 L541 237 L545 242 L553 235 L561 238 L567 246 L565 253 L572 248 L581 249 L587 255 L584 266 L594 264 L601 269 L601 280 L595 287 L608 285 L613 293 L609 301 L617 304 L617 311 L609 318 L591 326 L574 330 L554 334 L532 333 L517 334 L502 329 L488 325 L477 319 Z"],
     trim: 1.45,
   },
   {
@@ -24,11 +28,15 @@ const outlines = [
       ...[81, 120, 160].map((x) =>
         `M${x} 26 C${x + 15} 26 ${x + 18} 36 ${x + 18} 49 V72 C${x + 18} 85 ${x + 13} 93 ${x} 93 C${x - 13} 93 ${x - 18} 85 ${x - 18} 72 V49 C${x - 18} 36 ${x - 15} 26 ${x} 26 Z M${x} 41 C${x - 5} 41 ${x - 6} 45 ${x - 6} 52 V70 C${x - 6} 75 ${x - 4} 79 ${x} 79 C${x + 4} 79 ${x + 6} 75 ${x + 6} 70 V52 C${x + 6} 45 ${x + 5} 41 ${x} 41 Z`),
     ],
-    border: 3.2,
+    paper: [
+      "M20 43 L22 32 L33 23 L46 22 L47 36 L46 51 L48 68 L46 81 L47 95 L33 97 L20 95 L20 81 L22 67 L20 55 Z",
+      ...[81, 120, 160].map((x, i) =>
+        `M${x - 22} 46 L${x - 19} ${32 + i} L${x - 11} 24 L${x + 2} ${21 + (i % 2) * 2} L${x + 14} 25 L${x + 20} 34 L${x + 23} 49 L${x + 22} 68 L${x + 20} 84 L${x + 14} ${93 + i} L${x + 2} 97 L${x - 12} 95 L${x - 20} 86 L${x - 23} 72 Z M${x - 3} 51 L${x + 3} 49 L${x + 4} 68 L${x + 1} 75 L${x - 3} 70 Z`),
+    ],
   },
 ];
 
-function makeLayer(img, bounds, paths, width, color, trim = 0) {
+function makeLayer(img, bounds, paths, color, trim = 0) {
   const [x, y, w, h] = bounds;
   const canvas = document.createElement("canvas");
   canvas.width = w * 2;
@@ -38,11 +46,9 @@ function makeLayer(img, bounds, paths, width, color, trim = 0) {
   paint.translate(-x, -y);
   paint.fillStyle = color || "#fff";
   paint.strokeStyle = paint.fillStyle;
-  paint.lineWidth = width * 2;
   paint.lineJoin = "round";
   for (const path of paths) {
     paint.fill(path, "evenodd");
-    if (width) paint.stroke(path);
   }
   if (!color) {
     if (trim) {
@@ -56,14 +62,69 @@ function makeLayer(img, bounds, paths, width, color, trim = 0) {
   return canvas;
 }
 
-function cutout(img, { bounds, paths, border, trim }) {
+function restoreTurtle(art, repair) {
+  const paint = art.getContext("2d");
+  const { width, height } = repair;
+  const sample = document.createElement("canvas");
+  sample.width = width;
+  sample.height = height;
+  const source = sample.getContext("2d");
+  source.drawImage(repair, 0, 0);
+  const restored = source.getImageData(0, 0, width, height).data;
+  const patch = paint.getImageData(0, 0, width, height);
+  const pixels = patch.data;
+  const mask = new Float32Array(width * height);
+
+  // 只修補紅色字痕及周邊過渡像素，保留原剪片的透明邊和其餘印刷細節。
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const i = (y * width + x) * 4;
+      if (!pixels[i + 3] || pixels[i] < pixels[i + 1] * 1.19 + 11 || pixels[i] < pixels[i + 2] * 1.08 + 7) continue;
+      for (let dy = -4; dy <= 4; dy += 1) {
+        for (let dx = -4; dx <= 4; dx += 1) {
+          if (y + dy < 0 || y + dy >= height || x + dx < 0 || x + dx >= width) continue;
+          const at = (y + dy) * width + x + dx;
+          const amount = Math.min(1, (4.5 - Math.hypot(dx, dy)) / 2.2);
+          mask[at] = Math.max(mask[at], amount);
+        }
+      }
+    }
+  }
+
+  const near = [[4, 0], [-4, 0], [0, 4], [0, -4], [6, 4], [4, -6], [-6, 4], [-4, -6]];
+  const fallback = [111, 162, 168];
+  for (let index = 0; index < mask.length; index += 1) {
+    const i = index * 4;
+    if (!mask[index] || !pixels[i + 3]) continue;
+    let donor = i;
+    if (restored[donor + 3] < 120) {
+      const column = index % width;
+      const row = Math.floor(index / width);
+      for (const [dx, dy] of near) {
+        if (column + dx < 0 || column + dx >= width || row + dy < 0 || row + dy >= height) continue;
+        const candidate = (index + dy * width + dx) * 4;
+        if (restored[candidate + 3] > restored[donor + 3]) donor = candidate;
+      }
+    }
+    for (let channel = 0; channel < 3; channel += 1) {
+      const value = restored[donor + 3] >= 120 ? restored[donor + channel] : fallback[channel];
+      pixels[i + channel] += (value - pixels[i + channel]) * mask[index];
+    }
+  }
+  paint.putImageData(patch, 0, 0);
+}
+
+function cutout(img, { bounds, paths, paper, trim }, repair) {
   const [x, y, w, h] = bounds;
   const frame = new Group();
   const silhouettes = paths.map((path) => new Path2D(path));
+  const cutEdges = paper.map((path) => new Path2D(path));
+  const art = makeLayer(img, bounds, silhouettes, undefined, trim);
+  if (repair) restoreTurtle(art, repair);
   const layers = [
-    makeLayer(img, bounds, silhouettes, border, "#bac6bb"),
-    makeLayer(img, bounds, silhouettes, border, "#fffdf4"),
-    makeLayer(img, bounds, silhouettes, 0, undefined, trim),
+    makeLayer(img, bounds, cutEdges, "#bac6bb"),
+    makeLayer(img, bounds, cutEdges, "#fffdf4"),
+    art,
   ];
   const geometry = new PlaneGeometry(w, h);
   const materials = layers.map((canvas, i) => {
@@ -80,6 +141,9 @@ function cutout(img, { bounds, paths, border, trim }) {
   return { frame, center: [x + w / 2, y + h / 2], materials };
 }
 
-export function buildCutouts(img) {
-  return outlines.map((outline) => cutout(img, outline));
+export async function buildCutouts(img) {
+  const repair = new Image();
+  repair.src = new URL("assets/mvr-turtle-letter-repair.webp", document.baseURI);
+  await repair.decode();
+  return outlines.map((outline, index) => cutout(img, outline, index === 0 ? repair : undefined));
 }
