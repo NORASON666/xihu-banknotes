@@ -1,244 +1,99 @@
-import {
-  AdditiveBlending, BufferGeometry, Color, DynamicDrawUsage, Float32BufferAttribute,
-  Group, Points, ShaderMaterial,
-} from "three";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 
-// 控制點採用票樣圖上的像素。每個物件的三軸使用同一比例旋轉，再映射回票面。
-// 依海龜票樣描出圓頭、頸部和鰭緣。每節包含兩側鰭緣、離開紙面的高度與厚度。
-const headOutline = [
-  [402, 95, 27], [405, 86, 34], [415, 78, 40], [429, 72, 44], [443, 69, 42],
-  [458, 70, 39], [473, 77, 34], [485, 88, 29], [499, 105, 18], [501, 121, 11],
-  [492, 136, 7], [478, 140, 8], [462, 134, 13], [447, 127, 19], [431, 120, 24],
-  [416, 112, 28], [406, 104, 27], [402, 95, 27],
-];
-const flippers = [
-  [[514, 150, 546, 151, 14, 10], [535, 201, 585, 180, 11, 12], [562, 244, 622, 221, 3, 9],
-    [595, 282, 661, 255, -7, 8], [637, 307, 706, 285, -5, 7], [692, 325, 738, 307, 3, 4], [737, 329, 745, 322, 8, 1]],
-  [[503, 138, 510, 156, 0, 7], [474, 139, 495, 165, -3, 8],
-    [447, 142, 475, 164, -6, 9], [424, 152, 452, 177, -14, 8], [396, 167, 422, 188, -16, 6],
-    [369, 192, 391, 205, -12, 4], [350, 211, 360, 218, -5, 1]],
-  [[643, 151, 655, 167, -12, 6], [680, 152, 687, 177, -13, 5], [708, 170, 716, 188, -7, 3], [726, 181, 728, 185, -4, 1]],
-  [[630, 192, 640, 207, -19, 6], [657, 200, 665, 212, -14, 4], [681, 212, 685, 218, -8, 1]],
-];
-
-const coralParts = [
-  [[541, 323, 0, 20, 8], [538, 301, 1, 13, 8], [542, 272, 3, 9, 7], [547, 249, 3, 5, 4], [542, 239, 3, 2, 2]],
-  [[532, 322, 5, 11, 7], [524, 293, 15, 10, 6], [515, 267, 19, 8, 6], [510, 250, 22, 2, 2]],
-  [[520, 321, -3, 11, 6], [509, 296, -10, 11, 7], [495, 276, -13, 7, 5], [495, 259, -10, 2, 2]],
-  [[508, 321, 5, 10, 4], [494, 310, 10, 8, 5], [481, 296, 16, 6, 4], [479, 285, 17, 2, 2]],
-  [[555, 322, 2, 10, 7], [561, 294, 16, 12, 7], [572, 271, 19, 7, 6], [570, 251, 20, 2, 2]],
-  [[569, 322, -2, 11, 7], [581, 303, -7, 9, 6], [593, 283, -11, 6, 5], [588, 273, -12, 2, 2]],
-  [[576, 320, 7, 9, 6], [590, 315, 15, 7, 5], [608, 302, 19, 2, 2]],
-  [[490, 313, 1, 3, 3], [511, 317, 1, 11, 8], [545, 318, 0, 13, 12], [579, 317, 3, 10, 9], [602, 312, 5, 3, 3]],
-  [[538, 292, 3, 7, 6], [530, 276, -1, 6, 5], [529, 263, -4, 5, 4], [534, 254, -3, 2, 2]],
-  [[561, 294, 14, 5, 5], [552, 282, 23, 5, 4], [550, 267, 25, 3, 3], [555, 258, 26, 2, 2]],
+// 以票樣 800 × 375 的座標重繪剪紙。被樣張字樣遮住的形狀在插圖中補齊。
+// 圖層由遠到近繪製，保留前鰭與龜殼交疊的游姿。
+const turtle = [
+  ["#125363", "M477 138 C448 141 423 153 399 169 C378 182 364 197 351 210 C346 215 355 218 366 216 C393 212 415 194 438 181 C454 174 470 176 487 163 C498 154 492 143 477 138 Z"],
+  ["#33818a", "M474 145 C444 150 421 166 397 180 C382 189 371 198 363 207 C387 201 409 183 433 174 C451 165 463 167 478 157 Z"],
+  ["#1c6370", "M640 113 C667 113 705 143 721 159 C735 174 728 184 713 183 C691 182 671 171 650 168 C633 164 626 127 640 113 Z"],
+  ["#408e8d", "M654 119 C680 128 708 148 718 163 C712 170 690 165 677 161 C659 155 648 138 654 119 Z"],
+  ["#18596a", "M620 177 C646 174 670 191 690 201 C703 209 698 219 684 219 C664 220 641 211 623 205 Z"],
+  ["#1e6374", "M482 85 C472 77 455 70 443 69 C427 67 410 76 403 88 C398 98 407 109 424 117 C442 125 454 134 469 140 C490 148 512 142 525 125 C516 108 498 99 482 85 Z"],
+  ["#82bfb4", "M404 98 C417 103 428 106 440 109 C454 112 463 112 475 106 C481 112 493 123 515 124 C505 140 485 141 471 136 C449 128 439 121 423 115 C412 110 406 105 404 98 Z"],
+  ["#4b9b9a", "M407 88 C415 76 429 72 442 72 C454 72 466 77 480 86 C485 90 488 97 486 102 C474 114 460 119 449 113 C438 109 423 109 414 103 C406 99 403 94 407 88 Z"],
+  ["#a1d0bc", "M410 87 C417 79 424 76 432 77 C440 78 442 84 439 90 C436 95 427 98 420 95 C414 94 411 91 410 87 Z M443 76 C452 75 465 80 467 86 C468 92 461 94 455 93 C448 92 444 86 443 76 Z M446 97 C449 95 457 96 460 101 C463 106 453 111 448 107 C444 104 444 100 446 97 Z"],
+  ["#17646f", "M403 94 C412 95 419 100 429 103 C435 105 439 105 443 103 C442 106 438 108 432 107 C420 106 411 102 404 100 Z"],
+  ["#e6eccc", "M418 85 C421 81 428 79 433 82 C438 85 435 91 428 93 C422 94 417 90 418 85 Z"],
+  ["#103449", "M420 85 C423 82 430 81 432 84 C434 87 430 90 426 90 C422 91 419 89 420 85 Z"],
+  ["#f6fbdf", "M423 84 Q425 82 427 84 Q426 87 424 86 Q423 86 423 84 Z"],
+  ["#174851", "M488 91 C512 79 542 71 573 71 C611 70 650 92 677 125 C695 146 709 168 705 187 C702 205 681 211 655 213 C626 215 604 209 577 200 C548 190 523 168 508 146 C494 127 490 111 488 91 Z"],
+  ["#7bb7a3", "M495 93 C522 79 550 75 576 75 C614 76 648 95 674 127 C692 148 704 173 700 187 C696 202 676 208 654 208 C627 211 605 205 581 196 C553 185 534 168 518 148 C506 130 497 112 495 93 Z"],
+  ["#236d76", "M495 94 C512 88 524 84 544 82 L547 100 L519 119 L503 111 Z M552 80 C569 77 585 77 601 81 L612 101 L601 115 L556 101 Z M610 83 C628 89 642 96 655 110 L649 131 L620 106 Z M662 117 C677 132 688 150 694 165 L679 172 L656 137 Z"],
+  ["#216675", "M508 117 L519 124 L550 106 L575 121 L572 149 L546 163 L528 146 Z M554 104 L585 115 L603 119 L618 139 L608 163 L575 148 L579 122 Z M608 116 L621 110 L652 135 L673 166 L651 178 L621 144 Z"],
+  ["#2c7e80", "M551 166 L576 153 L607 167 L615 188 L600 199 C578 193 563 182 551 166 Z M612 168 L622 147 L649 181 L649 205 L621 203 Z M656 181 L679 175 L698 170 C704 185 694 199 680 202 L655 206 Z"],
+  ["#4a9692", "M505 100 Q519 90 537 88 L540 97 L517 113 L509 111 Z M558 85 Q580 81 596 86 L602 97 L595 103 Q574 96 560 95 Z M564 162 L576 156 L594 164 L592 168 L572 171 Z M661 184 L680 179 L688 179 Q680 192 663 195 Z"],
+  ["#113947", "M527 151 C545 151 562 161 577 176 C592 193 607 211 628 231 C653 256 682 274 711 291 C729 301 744 310 748 322 C751 332 732 333 714 330 C678 326 640 309 613 287 C585 265 567 242 553 218 C544 203 534 187 525 172 C520 164 520 157 527 151 Z"],
+  ["#67ada4", "M530 157 C550 158 563 169 578 183 C591 196 606 215 626 235 C651 259 683 280 712 295 C728 305 741 314 742 322 C742 328 727 328 715 326 C680 322 645 305 619 284 C594 266 573 240 559 215 C549 199 538 181 532 168 C529 164 528 160 530 157 Z"],
+  ["#216c78", "M534 160 Q547 160 560 172 L551 185 L544 180 Z M563 174 L581 191 L574 206 L556 190 Z M583 195 L601 213 L592 230 L577 209 Z M604 217 L620 235 L614 251 L595 233 Z M625 239 L646 258 L637 273 L618 254 Z M649 261 L670 276 L665 295 L640 277 Z M674 278 L693 289 L688 306 L669 298 Z M697 291 L716 302 L711 317 L693 308 Z M721 304 Q737 314 739 322 Q732 325 716 320 Z"],
+  ["#2d7f85", "M552 190 L573 211 L565 222 L554 205 Z M575 215 L592 235 L584 249 L575 235 L568 225 Z M595 238 L613 257 L606 271 L590 254 Z M616 258 L636 278 L630 291 L610 276 Z M640 281 L664 300 L660 308 L636 296 Z M668 302 L687 310 L684 318 L664 311 Z M691 312 L712 320 L716 325 L688 320 Z"],
 ];
 
-const numeralPaths = [
-  [[32, 44], [42, 33], [42, 88]],
-  ...[85, 125, 165].map((x) => [
-    [x - 8, 34], [x + 7, 34], [x + 13, 44], [x + 13, 78], [x + 6, 87],
-    [x - 8, 87], [x - 14, 77], [x - 14, 45], [x - 8, 34],
-  ]),
+const coral = [
+  ["#a9573f", "M480 310 C476 304 481 298 488 298 C480 288 474 279 478 274 C483 269 491 273 498 283 C494 271 483 263 488 256 C493 249 504 258 512 271 C510 260 503 252 507 245 C511 238 519 244 526 255 C524 246 528 238 532 238 C538 236 542 244 544 252 C546 241 551 237 557 242 C563 245 561 255 560 262 C566 251 573 247 578 252 C583 258 577 267 574 273 C583 264 590 263 594 269 C598 275 587 286 583 291 C593 284 603 285 606 291 C607 296 602 300 593 305 C606 299 615 304 611 310 C606 316 594 321 587 322 C565 330 540 329 521 327 C502 327 485 322 480 310 Z"],
+  ["#efb65d", "M482 309 Q479 302 487 302 Q497 300 503 309 Q500 298 489 290 Q476 282 481 277 Q486 274 494 284 Q504 294 510 306 Q508 290 496 275 Q486 263 493 258 Q500 256 511 275 Q518 285 521 302 Q521 283 512 267 Q505 253 511 248 Q517 246 525 262 Q531 275 532 291 Q535 275 530 261 Q524 247 531 242 Q537 239 541 251 Q545 261 541 277 Q551 266 550 255 Q550 246 555 245 Q561 245 558 256 Q557 270 549 285 Q559 277 565 263 Q571 252 577 255 Q583 259 573 274 Q567 287 558 297 Q567 293 577 280 Q587 267 591 271 Q598 276 586 288 Q579 297 572 302 Q584 300 593 293 Q599 289 603 292 Q605 296 596 302 Q586 311 578 314 Q597 307 605 307 Q612 308 605 314 Q590 322 571 324 Q551 329 529 324 Q503 325 490 317 Q485 314 482 309 Z"],
+  ["#ffe09a", "M489 285 Q511 293 517 321 Q511 321 507 318 Q504 302 489 285 Z M499 264 Q525 283 529 323 L524 324 Q521 290 499 264 Z M514 251 Q534 274 539 323 L534 324 Q532 278 514 251 Z M533 244 Q546 267 547 321 L542 322 Q543 280 533 244 Z M560 257 Q557 284 550 321 L546 323 Q552 291 560 257 Z M577 262 Q571 294 555 321 L551 323 Q570 288 577 262 Z M589 276 Q582 303 564 322 L557 323 Q580 300 589 276 Z M600 296 Q590 313 572 321 L568 322 Q590 309 600 296 Z"],
+  ["#f9cc78", "M485 308 Q503 316 516 316 Q533 321 548 319 Q573 321 593 314 Q576 325 546 326 Q508 326 488 316 Z"],
 ];
 
-function smoothSections(sections) {
-  const result = [sections[0]];
-  for (let i = 0; i < sections.length - 1; i += 1) {
-    const before = sections[Math.max(0, i - 1)];
-    const start = sections[i];
-    const end = sections[i + 1];
-    const after = sections[Math.min(i + 2, sections.length - 1)];
-    for (const t of [1 / 3, 2 / 3, 1]) {
-      const t2 = t * t;
-      const t3 = t2 * t;
-      result.push(start.map((value, axis) => {
-        const v0 = before[axis];
-        const v2 = end[axis];
-        const v3 = after[axis];
-        const sample = .5 * (2 * value + (v2 - v0) * t
-          + (2 * v0 - 5 * value + 4 * v2 - v3) * t2
-          + (-v0 + 3 * value - 3 * v2 + v3) * t3);
-        return axis < 3 ? sample : Math.max(.8, sample);
-      }));
-    }
+const digits = [
+  ["#1c6277", "M25 43 L39 28 H50 V93 H36 V47 L25 52 Z"],
+  ...[84, 125, 166].map((x) => ["#1c6277",
+    `M${x} 27 C${x + 17} 27 ${x + 19} 38 ${x + 19} 52 V70 C${x + 19} 85 ${x + 14} 94 ${x} 94 C${x - 14} 94 ${x - 19} 85 ${x - 19} 70 V52 C${x - 19} 38 ${x - 17} 27 ${x} 27 Z M${x} 40 C${x - 7} 40 ${x - 7} 47 ${x - 7} 54 V69 C${x - 7} 77 ${x - 6} 81 ${x} 81 C${x + 6} 81 ${x + 7} 77 ${x + 7} 69 V54 C${x + 7} 47 ${x + 7} 40 ${x} 40 Z`]),
+  ["#317e90", "M27 45 L40 31 H45 V87 H41 V40 L27 49 Z"],
+  ...[84, 125, 166].map((x) => ["#317e90",
+    `M${x - 14} 52 C${x - 14} 37 ${x - 10} 31 ${x} 31 C${x + 8} 31 ${x + 12} 35 ${x + 13} 41 Q${x + 7} 33 ${x} 36 C${x - 9} 36 ${x - 10} 43 ${x - 10} 52 V69 C${x - 10} 80 ${x - 8} 86 ${x} 88 C${x - 10} 88 ${x - 14} 82 ${x - 14} 69 Z`]),
+];
+
+function drawing([x, y, w, h], layers) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w * 2;
+  canvas.height = h * 2;
+  const ink = canvas.getContext("2d");
+  ink.scale(2, 2);
+  ink.translate(-x, -y);
+  for (const [color, path] of layers) {
+    ink.fillStyle = color;
+    ink.fill(new Path2D(path), "evenodd");
   }
-  return result;
+  return canvas;
 }
 
-function dotMaterial(color, size) {
-  // 點的圓形和光暈直接由座標計算，不載入貼圖。
-  return new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending,
-    uniforms: { hue: { value: color }, alpha: { value: 0 }, size: { value: size } },
-    vertexShader: `
-      uniform float size;
-      void main() {
-        gl_PointSize = size;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 hue;
-      uniform float alpha;
-      void main() {
-        float r = length(gl_PointCoord - vec2(0.5)) * 2.0;
-        float core = 1.0 - smoothstep(0.16, 0.46, r);
-        float halo = 1.0 - smoothstep(0.18, 1.0, r);
-        gl_FragColor = vec4(hue, (core * 0.73 + halo * 0.27) * alpha);
-        #include <colorspace_fragment>
-      }
-    `,
+function paperLayer(art, color) {
+  const canvas = document.createElement("canvas");
+  canvas.width = art.width;
+  canvas.height = art.height;
+  const ink = canvas.getContext("2d");
+  ink.drawImage(art, 0, 0);
+  ink.globalCompositeOperation = "source-in";
+  ink.fillStyle = color;
+  ink.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function cutout(bounds, layers, edge, lining) {
+  const [x, y, w, h] = bounds;
+  const frame = new Group();
+  const artwork = drawing(bounds, layers);
+  const geometry = new PlaneGeometry(w, h);
+  const stack = [paperLayer(artwork, edge), paperLayer(artwork, lining), artwork];
+  const materials = stack.map((canvas, i) => {
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    const ink = new MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
+    const cut = new Mesh(geometry, ink);
+    // Backs of both offset sheets peek out along the cut edge while tilting.
+    cut.position.set((2 - i) * .72, (i - 2) * .80, (i - 2) * 2.1);
+    cut.renderOrder = 3 + i;
+    frame.add(cut);
+    return ink;
   });
+  return { frame, center: [x + w / 2, y + h / 2], materials };
 }
 
-function buildFeature(name, center, parts, hue) {
-  const group = new Group();
-  const object = new Group();
-  group.add(object);
-  const strokes = [];
-  const strengths = [];
-  const joints = [];
-  const color = new Color(hue);
-  const relative = ([x, y, z]) => [x - center[0], center[1] - y, z];
-
-  function stroke(path, strength, markEvery = 0) {
-    const points = path.map(relative);
-    for (let i = 1; i < points.length; i += 1) {
-      strokes.push(...points[i - 1], ...points[i]);
-      for (let j = 0; j < 2; j += 1) strengths.push(strength, strength, strength);
-    }
-    if (markEvery) {
-      for (let i = 0; i < points.length; i += markEvery) joints.push(...points[i]);
-    }
-  }
-
-  function tube(sections, sides) {
-    return sections.map(([x, y, z, radius, depth], index) => {
-      const before = sections[Math.max(index - 1, 0)];
-      const after = sections[Math.min(index + 1, sections.length - 1)];
-      const cross = Math.atan2(after[1] - before[1], after[0] - before[0]) + Math.PI / 2;
-      return Array.from({ length: sides }, (_, i) => {
-        const angle = i / sides * 2 * Math.PI;
-        const r = radius * Math.cos(angle);
-        return [x + r * Math.cos(cross), y + r * Math.sin(cross), z + depth * Math.sin(angle)];
-      });
-    });
-  }
-
-  if (name === "turtle") {
-    function shellPoint(u, v, z) {
-      const x = 109 * u;
-      const y = 62 * v * (1 - .16 * u);
-      return [595 + x * .952 - y * .306, 138 + x * .306 + y * .952, z];
-    }
-    const sides = 48;
-    const angles = Array.from({ length: sides }, (_, i) => i / sides * 2 * Math.PI);
-    const latitudes = [1.42, 1.17, .91, .67, .43, .20, 0, -.26, -.63, -1.15];
-    const rings = latitudes.map((lat) => angles.map((angle) =>
-      shellPoint(Math.cos(lat) * Math.cos(angle), Math.cos(lat) * Math.sin(angle), Math.sin(lat) * (lat > 0 ? 58 : 25))));
-    // 前緣、腹甲和甲片分出線條亮度，保留弧面深度與海龜輪廓。
-    for (const [level, strength] of [[3, .23], [5, .32], [6, .97], [7, .46], [8, .25]]) {
-      const ring = rings[level];
-      stroke([...ring, ring[0]], strength, level === 6 ? 8 : 0);
-    }
-    for (let i = 0; i < sides; i += 8) stroke(rings.map((ring) => ring[i]), .25);
-    const scuteOutline = [[-.20, -.05], [-.13, -.22], [.10, -.22], [.21, -.07], [.13, .18], [-.10, .18]];
-    for (const [cx, cy] of [[-.54, 0], [-.18, 0], [.17, 0], [.53, 0], [-.36, -.40], [0, -.39], [.37, -.38],
-      [-.36, .37], [0, .38], [.37, .37]]) {
-      const path = [...scuteOutline, scuteOutline[0]].map(([dx, dy]) => {
-        const u = cx + dx;
-        const v = cy + dy;
-        return shellPoint(u, v, 1 + 58 * Math.sqrt(1 - u ** 2 - v ** 2));
-      });
-      stroke(path, .72, 3);
-    }
-
-    stroke(smoothSections(headOutline), .98);
-    const lowerHead = headOutline.slice(8).map(([x, y, z]) => [x + 3, y + 3, z - 21]);
-    stroke(smoothSections(lowerHead), .44);
-    for (const i of [1, 4, 7]) stroke([lowerHead[i], headOutline[i + 8]], .44);
-    stroke(smoothSections([[404, 100, 28], [416, 106, 32], [429, 110, 33], [442, 113, 29], [450, 114, 24]]), .87);
-    stroke([[449, 72, 42], [454, 83, 47], [468, 88, 39], [476, 102, 34], [469, 116, 25], [476, 134, 13]], .48);
-    const eye = Array.from({ length: 21 }, (_, i) => {
-      const angle = i / 20 * 2 * Math.PI;
-      return [434 + Math.cos(angle) * 8, 87 + Math.sin(angle) * 5, 47];
-    });
-    stroke(eye, 1);
-    joints.push(...relative([435, 87, 49]));
-
-    for (const [index, sections] of flippers.entries()) {
-      const near = index === 0;
-      const strength = index < 2 ? .94 : .47;
-      const ring = sections.map(([lx, ly, rx, ry, z, depth]) => [
-        [lx, ly, z], [rx, ry, z - 2],
-        [(lx + rx) / 2, (ly + ry) / 2, z + depth],
-        [(lx + rx) / 2, (ly + ry) / 2, z - depth],
-      ]);
-      stroke(smoothSections(ring.map((section) => section[0])), strength, near ? 6 : 0);
-      stroke(smoothSections(ring.map((section) => section[1])), strength, near ? 6 : 0);
-      stroke(smoothSections(ring.map((section) => section[2])), strength * .58);
-      stroke(smoothSections(ring.map((section) => section[3])), strength * .29);
-      for (let i = 1; i < ring.length; i += 1) {
-        const [left, right, ridge, keel] = ring[i];
-        stroke([left, ridge, right, keel, left], strength * .35);
-      }
-    }
-  }
-  for (const sections of parts) {
-    const profile = name === "number" ? sections : smoothSections(sections);
-    const sides = 12;
-    const rings = tube(profile, sides);
-    for (let i = 0; i < sides; i += 3) stroke(rings.map((ring) => ring[i]), i === 3 || i === 9 ? 1 : .60, 6);
-    const interval = name === "number" ? 2 : 4;
-    for (let i = 1; i < rings.length; i += interval) stroke([...rings[i], rings[i][0]], .48);
-  }
-
-  const frame = new LineSegmentsGeometry();
-  frame.setPositions(strokes);
-  frame.setColors(strengths);
-  const lines = new LineMaterial({
-    color, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, linewidth: 1.60,
-  });
-  const wire = new LineSegments2(frame, lines);
-  wire.renderOrder = 6;
-  object.add(wire);
-
-  const stars = new BufferGeometry();
-  stars.setAttribute("position", new Float32BufferAttribute(joints, 3));
-  const shine = dotMaterial(color, 7.0);
-  const fixedPoints = new Points(stars, shine);
-  fixedPoints.renderOrder = 7;
-  object.add(fixedPoints);
-
-  const specks = new BufferGeometry();
-  const targets = [];
-  const stride = Math.max(3, Math.ceil(strokes.length / (3 * 330)));
-  for (let i = 0; i < strokes.length; i += stride * 3) targets.push(...strokes.slice(i, i + 3));
-  const particles = new Float32BufferAttribute(targets.length, 3).setUsage(DynamicDrawUsage);
-  specks.setAttribute("position", particles);
-  const light = dotMaterial(color, 7.0);
-  const points = new Points(specks, light);
-  points.frustumCulled = false;
-  points.renderOrder = 7;
-  object.add(points);
-  const incoming = [];
-  for (let i = 0; i < targets.length / 3; i += 1) {
-    const angle = i * 2.39996;
-    const distance = 130 + i * 43 % 215;
-    incoming.push([Math.cos(angle) * distance, Math.sin(angle) * distance * .72, (i * 37 % 360) - 180, (i % 29) * .018]);
-  }
-
-  return { center, group, object, lines, shine, light, particles, targets, incoming };
-}
-
-export function buildReliefs() {
+export function buildCutouts() {
   return [
-    buildFeature("turtle", [552, 155], [], "#7bffe7"),
-    buildFeature("coral", [540, 287], coralParts, "#ffd076"),
-    buildFeature("number", [100, 62], numeralPaths.map((path) => path.map(([x, y]) => [x, y, 0, 5.0, 12])), "#b6ddff"),
+    cutout([337, 60, 422, 281], turtle, "#103948", "#a6cbc0"),
+    cutout([471, 231, 148, 103], coral, "#93482a", "#ffe0a1"),
+    cutout([17, 21, 174, 80], digits, "#143f55", "#b7dacf"),
   ];
 }

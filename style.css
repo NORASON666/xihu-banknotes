@@ -130,6 +130,9 @@ figure { flex: 1; display: flex; flex-direction: column; margin: 15px 0 0; }
 }
 .assembly-cue strong { display: block; color: var(--accent); font-size: clamp(1.2rem, 3vw, 2rem); }
 .assembly-cue span { font-size: clamp(.95rem, 1.5vw, 1.2rem); }
+@media (min-width: 1000px) and (min-height: 580px) {
+  .assembly-cue { inset-block-start: -82px; }
+}
 figcaption {
   min-height: 66px;
   padding-block: 5px;
