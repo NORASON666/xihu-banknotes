@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091717">
+  <meta name="description" content="喜閱西湖的世界紙鈔展。全螢幕輪播，放大看海龜、鯨鯊與各國鈔票上的圖案。">
+  <title>從貨幣看世界｜喜閱西湖</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="exhibit.js" defer></script>
+</head>
+<body>
+  <main class="board">
+    <header class="masthead">
+      <h1><span class="emblem" aria-hidden="true">✳</span> 從貨幣看世界</h1>
+      <button class="fullscreen" type="button" hidden><span aria-hidden="true">⛶</span> <span id="fullscreen-label">全螢幕</span></button>
+    </header>
+    <section class="gallery" aria-roledescription="輪播" aria-label="世界紙鈔展">
+      <div class="toolbar" hidden>
+        <button class="play" type="button"><span class="play-icon" aria-hidden="true">Ⅱ</span><span class="play-label">暫停</span></button>
+        <nav class="markers" aria-label="選擇展品">
+          <button type="button" aria-label="01 馬爾地夫・海龜與珊瑚" title="馬爾地夫・海龜與珊瑚"><span></span></button>
+          <button type="button" aria-label="02 馬爾地夫・鯨鯊" title="馬爾地夫・鯨鯊"><span></span></button>
+          <button type="button" aria-label="03 越南・港口與起重機" title="越南・港口與起重機"><span></span></button>
+          <button type="button" aria-label="04 菲律賓・1949 年版・雷加斯皮肖像" title="菲律賓・1949 年版・雷加斯皮肖像"><span></span></button>
+          <button type="button" aria-label="05 美國・1896 年銀券・歷史傳授知識" title="美國・1896 年銀券・歷史傳授知識"><span></span></button>
+          <button type="button" aria-label="06 英國・畫家透納與他的帆船畫" title="英國・畫家透納與他的帆船畫"><span></span></button>
+          <button type="button" aria-label="07 歐元區・哥德式窗拱" title="歐元區・哥德式窗拱"><span></span></button>
+        </nav>
+        <span class="counter" aria-hidden="true">01 / 07</span>
+        <div class="arrows">
+          <button type="button" id="previous" aria-label="上一張">←</button>
+          <button type="button" id="next" aria-label="下一張">→</button>
+        </div>
+      </div>
+      <div class="track" tabindex="0" role="group" aria-label="展品">
+        <article class="slide maldives-turtle" role="group" aria-roledescription="投影片"
+          aria-label="第 1 張，共 7 張" data-name="馬爾地夫，海龜與珊瑚">
+          <div class="exhibit">
+            <div class="plate-head">
+              <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
+              <p class="denomination"><span>1,000</span> 拉菲亞</p>
+            </div>
+            <figure>
+              <div class="artwork">
+                <span class="watermark" aria-hidden="true">MVR</span>
+                <div class="mat"><img src="assets/mvr-turtle.webp" fetchpriority="high" alt="馬爾地夫1,000拉菲亞紙鈔，圖案為海龜與珊瑚"></div>
+              </div>
+              <figcaption>
+                <span class="feature">海龜與珊瑚</span>
+                <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="slide maldives-shark" role="group" aria-roledescription="投影片"
+          aria-label="第 2 張，共 7 張" data-name="馬爾地夫，鯨鯊">
+          <div class="exhibit">
+            <div class="plate-head">
+              <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
+              <p class="denomination"><span>1,000</span> 拉菲亞</p>
+            </div>
+            <figure>
+              <div class="artwork">
+                <span class="watermark" aria-hidden="true">MVR</span>
+                <div class="mat"><img src="assets/mvr-shark.webp" decoding="async" alt="馬爾地夫1,000拉菲亞紙鈔，圖案為鯨鯊"></div>
+              </div>
+              <figcaption>
+                <span class="feature">鯨鯊</span>
+                <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="slide vietnam" role="group" aria-roledescription="投影片"
+          aria-label="第 3 張，共 7 張" data-name="越南，港口與起重機">
+          <div class="exhibit">
+            <div class="plate-head">
+              <div class="country"><p lang="en">VIETNAM</p><h2>越南</h2></div>
+              <p class="denomination"><span>500</span> 越南盾</p>
+            </div>
+            <figure>
+              <div class="artwork">
+                <span class="watermark" aria-hidden="true">VND</span>
+                <div class="mat"><img src="assets/vnd500.webp" decoding="async" alt="越南500越南盾紙鈔，圖案為港口與起重機"></div>
+              </div>
+              <figcaption>
+                <span class="feature">港口與起重機</span>
+                <a href="https://commons.wikimedia.org/wiki/File:Vietnam_500_dong_banknote,_1988_back_side.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：MATOP 0506／Wikimedia Commons（另開分頁）">MATOP 0506／Wikimedia Commons ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="slide philippines" role="group" aria-roledescription="投影片"
+          aria-label="第 4 張，共 7 張" data-name="菲律賓，1949 年版・雷加斯皮肖像">
+          <div class="exhibit">
+            <div class="plate-head">
+              <div class="country"><p lang="en">PHILIPPINES</p><h2>菲律賓</h2></div>
+              <p class="denomination"><span>500</span> 披索</p>
+            </div>
+            <figure>
+              <div class="artwork">
+                <span class="watermark" aria-hidden="true">PHP</span>
+                <div class="mat"><img src="assets/php500.webp" decoding="async" alt="菲律賓500披索紙鈔，圖案為1949 年版・雷加斯皮肖像"></div>
+              </div>
+              <figcaption>
+                <span class="feature">1949 年版・雷加斯皮肖像</span>
+                <a href="https://commons.wikimedia.org/wiki/File:500-peso_VICTORY-CBP_banknote_obverse.png" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：Wikimedia Commons（另開分頁）">Wikimedia Commons ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="slide united-states" role="group" aria-roledescription="投影片"
+          aria-label="第 5 張，共 7 張" data-name="美國，1896 年銀券・歷史傳授知識">
+          <div class="exhibit">
+            <div class="plate-head">
+              <div class="country"><p lang="en">UNITED STATES</p><h2>美國</h2></div>
+              <p class="denomination"><span>1</span> 美元</p>
+            </div>
+            <figure>
+              <div class="artwork">
+                <span class="watermark" aria-hidden="true">USD</span>
+                <div class="mat"><img src="assets/usd1.webp" decoding="async" alt="美國1美元紙鈔，圖案為1896 年銀券・歷史傳授知識"></div>
+              </div>
+              <figcaption>
+                <span class="feature">1896 年銀券・歷史傳授知識</span>
+                <a href="https://commons.wikimedia.org/wiki/File:US-$1-SC-1896-Fr-224-(3923429)-front_only.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：史密森尼學會國家錢幣收藏（另開分頁）">史密森尼學會國家錢幣收藏 ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="slide united-kingdom" role="group" aria-roledescription="投影片"
+          aria-label="第 6 張，共 7 張" data-name="英國，畫家透納與他的帆船畫">
+          <div class="exhibit">
+            <div class="plate-head">
+              <div class="country"><p lang="en">UNITED KINGDOM</p><h2>英國</h2></div>
+              <p class="denomination"><span>20</span> 英鎊</p>
+            </div>
+            <figure>
+              <div class="artwork">
+                <span class="watermark" aria-hidden="true">GBP</span>
+                <div class="mat"><img src="assets/gbp20.jpg" decoding="async" alt="英國20英鎊紙鈔，圖案為畫家透納與他的帆船畫"></div>
+              </div>
+              <figcaption>
+                <span class="feature">畫家透納與他的帆船畫</span>
+                <a href="https://www.bankofengland.co.uk/banknotes/polymer-20-pound-note" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：英格蘭銀行（另開分頁）">英格蘭銀行 ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="slide euro-area" role="group" aria-roledescription="投影片"
+          aria-label="第 7 張，共 7 張" data-name="歐元區，哥德式窗拱">
+          <div class="exhibit">
+            <div class="plate-head">
+              <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
+              <p class="denomination"><span>20</span> 歐元</p>
+            </div>
+            <figure>
+              <div class="artwork">
+                <span class="watermark" aria-hidden="true">EUR</span>
+                <div class="mat"><img src="assets/eur20.jpg" decoding="async" alt="歐元區20歐元紙鈔，圖案為哥德式窗拱"></div>
+              </div>
+              <figcaption>
+                <span class="feature">哥德式窗拱</span>
+                <a href="https://www.ecb.europa.eu/euro/banknotes/images/html/index.en.html" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：歐洲中央銀行（另開分頁）">歐洲中央銀行 ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+      <p class="visually-hidden" role="status"></p>
+    </section>
+    <footer>臺北市內湖區西湖國民小學 喜閱西湖</footer>
+  </main>
+</body>
+</html>
