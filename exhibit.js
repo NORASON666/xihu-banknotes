@@ -14,6 +14,7 @@ const activities = document.querySelector(".activities");
 const catalogue = document.querySelector(".catalogue");
 const cover = document.querySelector(".library-cover");
 const library = document.querySelector("#library");
+const album = document.querySelector(".library-album");
 const enter = document.querySelector("#enter");
 const duration = 9000;
 let scene;
@@ -45,8 +46,10 @@ function update(index, announce = false, direction = 1, animate = false) {
     if (!active) slide.classList.remove("has-flown");
   });
   const slide = slides[current];
-  slide.querySelector("img").loading = "eager";
-  slides[(current + 1) % slides.length].querySelector("img").loading = "eager";
+  // 預載附近票面，快速連續翻頁時也能交給 WebGL。
+  for (const offset of [-1, 0, 1, 2]) {
+    slides[(current + offset + slides.length) % slides.length].querySelector("img").loading = "eager";
+  }
   stage.style.setProperty("--stage-accent", slide.style.getPropertyValue("--accent"));
   scene?.display(slide, direction, animate && !reducedMotion.matches);
   counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
@@ -100,7 +103,7 @@ track.addEventListener("scroll", () => {
 if ("onscrollend" in track) track.addEventListener("scrollend", settleScroll);
 
 document.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey || picker.open || activities.open || !cover.hidden) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || picker.open || activities.open || album.open || !cover.hidden) return;
   if (event.target.closest("a, button")) return;
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
@@ -168,15 +171,27 @@ function closeLibrary(manual) {
 
 library.hidden = false;
 library.addEventListener("click", () => {
-  if (!cover.hidden) return;
+  clearTimeout(coverTimer);
+  setPlayback(false);
+  album.showModal();
+});
+document.querySelector("#replay").addEventListener("click", () => {
+  album.close();
+  cover.hidden = true;
+  void cover.offsetWidth;
   openLibrary();
   enter.focus();
+});
+album.addEventListener("close", () => {
+  if (!cover.hidden && !reducedMotion.matches && document.activeElement !== enter) {
+    coverTimer = setTimeout(() => closeLibrary(false), 2200);
+  }
 });
 enter.addEventListener("focus", () => clearTimeout(coverTimer));
 enter.addEventListener("click", () => closeLibrary(true));
 document.addEventListener("visibilitychange", () => {
   clearTimeout(coverTimer);
-  if (!cover.hidden && !reducedMotion.matches && !document.hidden && document.activeElement !== enter) {
+  if (!cover.hidden && !album.open && !reducedMotion.matches && !document.hidden && document.activeElement !== enter) {
     coverTimer = setTimeout(() => closeLibrary(false), 4700);
   }
   schedule();

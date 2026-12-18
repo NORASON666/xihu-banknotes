@@ -4,7 +4,7 @@
 
 [開啟 3D 紙鈔展](https://norason666.github.io/xihu-banknotes/)
 
-片頭使用喜閱西湖的入口與館內實景。可點「進入紙鈔展」或等序幕播完，也可[直接開啟輪播](https://norason666.github.io/xihu-banknotes/#show)。
+片頭從亮燈展示窗經過入口門牌，帶進喜閱西湖的館內實景。上方「喜閱西湖」可打開五張實景照片。可點「進入紙鈔展」或等序幕播完，也可[直接開啟輪播](https://norason666.github.io/xihu-banknotes/#show)。
 
 全展有 20 張展頁，涵蓋馬爾地夫、越南、菲律賓、日本、美國、德國、英國和歐元區。每 9 秒換一張，播完從頭開始。按「全螢幕」適合大螢幕展示，按「選鈔票」可直接找票面，「看圖小任務」依低、中、高年級提供找圖案、說觀察、想原因的題目。方向鍵和畫面箭頭也能換頁。
 
@@ -12,7 +12,7 @@
 
 ## 圖像來源
 
-- 圖書館入口及館內實景由 Nora 提供，展頁使用縮圖和入口裁切圖。
+- 圖書館入口、展示窗及館內實景由 Nora 提供，展頁使用縮圖和入口裁切圖。
 
 - 馬爾地夫 5、10、100、500 及 1,000 拉菲亞票樣：[Maldives Monetary Authority](https://www.mma.gov.mv/#/currency/randhihafaheh)，保留原有 SPECIMEN 標記，縮小或轉為 WebP。[圖像使用指引](https://www.mma.gov.mv/partials/currency/usingimages.html)
 - 越南 500 越南盾背面：[MATOP 0506／Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vietnam_500_dong_banknote,_1988_back_side.jpg)，CC0，縮小後轉為 WebP。

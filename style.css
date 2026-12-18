@@ -255,6 +255,7 @@ dialog::backdrop { background: #020610dc; }
 .gallery:has(.library-cover:not([hidden])) .toolbar { visibility: hidden; }
 .cover-room { object-position: 52% 52%; }
 .cover-door { object-position: 70% 52%; }
+.cover-windows { object-position: 62% 46%; }
 .library-cover::after {
   content: "";
   position: absolute;
@@ -272,17 +273,27 @@ dialog::backdrop { background: #020610dc; }
 .cover-copy button { background: #ffdea0; border-color: #ffdea0; color: #172025; font-weight: 750; border-radius: 2px; font-size: clamp(.91rem, 1.7vw, 1.15rem); padding-inline: 18px; }
 .cover-copy button:hover { background: #fff1c5; }
 .cover-copy button span { margin-inline-start: 8px; }
+.library-photos { margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 15px; }
+.library-photos figure { margin: 0; background: #152538; }
+.library-photos img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.library-photos figcaption { min-height: 0; padding: 7px 11px; font-weight: 650; }
 .activities { width: min(1000px, calc(100% - 28px)); }
 .activity-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: center; }
 #activity-image { display: block; width: 100%; max-height: 240px; object-fit: contain; }
 @media (prefers-reduced-motion: no-preference) {
   .cover-room { animation: room-entry 4.7s ease-out both; }
   .cover-door { animation: door-entry 4.7s ease-in-out both; }
+  .cover-windows { animation: windows-entry 4.7s ease-in-out both; }
+  @keyframes windows-entry {
+    0% { opacity: 1; transform: scale(1.01); }
+    20% { opacity: 1; }
+    35%, 100% { opacity: 0; transform: scale(1.12); }
+  }
   .cover-copy { animation: reveal 770ms ease-out both; }
   @keyframes door-entry {
     0% { opacity: 1; transform: scale(1); }
-    40% { opacity: 1; }
-    67%, 100% { opacity: 0; transform: scale(1.18); }
+    52% { opacity: 1; }
+    72%, 100% { opacity: 0; transform: scale(1.18); }
   }
   @keyframes room-entry { from { transform: scale(1.08); } to { transform: scale(1); } }
 }

@@ -14,7 +14,7 @@
   <main class="board">
     <header class="masthead">
       <h1><span class="emblem" aria-hidden="true">✳</span> 從貨幣看世界</h1>
-      <button id="library" type="button" hidden>喜閱西湖</button>
+      <button id="library" type="button" aria-haspopup="dialog" hidden>喜閱西湖</button>
       <button class="fullscreen" type="button" hidden><span aria-hidden="true">⛶</span> <span id="fullscreen-label">全螢幕</span></button>
     </header>
     <section class="gallery" aria-roledescription="輪播" aria-label="世界紙鈔展">
@@ -554,6 +554,7 @@
         <section class="library-cover" aria-label="喜閱西湖圖書館展覽序幕" hidden>
           <img class="cover-room" src="assets/library-room.webp" alt="喜閱西湖圖書館館內，中央有彩色閱讀座椅">
           <img class="cover-door" src="assets/library-door.webp" alt="喜閱西湖圖書館入口與橙色門牌">
+          <img class="cover-windows" src="assets/library-windows.webp" alt="石牆上兩座亮燈的展示窗，陳列書本與植物">
           <div class="cover-copy">
             <p>喜閱西湖</p>
             <h2>從貨幣<br>看世界</h2>
@@ -564,6 +565,17 @@
       <p class="visually-hidden" role="status"></p>
     </section>
     <footer>臺北市內湖區西湖國民小學 喜閱西湖</footer>
+    <dialog class="library-album" aria-labelledby="library-title">
+      <div class="dialog-head"><h2 id="library-title">喜閱西湖</h2><form method="dialog"><button type="submit" aria-label="關閉圖書館相簿" autofocus>✕</button></form></div>
+      <div class="library-photos">
+        <figure><img src="assets/library-door.webp" loading="lazy" alt="木門旁有橙色喜閱西湖門牌"><figcaption>圖書館入口</figcaption></figure>
+        <figure><img src="assets/library-windows.webp" loading="lazy" alt="石牆上的兩座窗格亮著暖色燈光"><figcaption>亮燈展示窗</figcaption></figure>
+        <figure><img src="assets/library-room.webp" loading="lazy" alt="館內放著彩色座椅和種子主題展品"><figcaption>館內主題展區</figcaption></figure>
+        <figure><img src="assets/library-display.webp" loading="lazy" alt="木製圓形矮書架上展示繪本，頭頂有彩旗"><figcaption>圓形展示書架</figcaption></figure>
+        <figure><img src="assets/library-reading.webp" loading="lazy" alt="圓弧閱讀平台面向窗外綠樹"><figcaption>窗邊閱讀區</figcaption></figure>
+      </div>
+      <button id="replay" type="button">重看開場</button>
+    </dialog>
     <dialog class="picker" aria-labelledby="picker-title">
       <div class="dialog-head"><h2 id="picker-title">選一張鈔票</h2><form method="dialog"><button type="submit" aria-label="關閉鈔票圖鑑" autofocus>✕</button></form></div>
       <div class="catalogue"></div>
