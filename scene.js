@@ -206,6 +206,7 @@ function buildScene(stage) {
           texture.needsUpdate = true;
           renderer.initTexture(texture);
           textures.set(img, texture);
+          if (slide.dataset.effect === "assemble") assembly.prepare(img);
           if (textures.size > 6) {
             const oldest = [...textures].find(([, item]) => item !== paperMaterial.map && item !== oldMaterial.map);
             if (oldest) {
@@ -239,8 +240,8 @@ function buildScene(stage) {
       active = slide;
       const origin = locate(slide);
       const texture = origin && textures.get(origin.img);
-      if (animate && texture && width > 1) {
-        const assemble = slide.dataset.effect === "assemble";
+      const assemble = slide.dataset.effect === "assemble";
+      if (animate && texture && width > 1 && (!assemble || assembly.ready)) {
         paperMaterial.map = texture;
         paperMaterial.needsUpdate = true;
         paper.visible = true;

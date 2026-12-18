@@ -4,8 +4,8 @@ import { buildCutouts } from "./turtle-relief.js";
 export const assemblyDuration = 19000;
 
 const steps = [
-  { start: 0, title: "海龜", hint: "找一找，哪兩支鰭像船槳？", x: -.04, y: -.03, size: 1.42, parkX: -.29, parkY: -.01, parkSize: .67 },
-  { start: 5.4, title: "珊瑚", hint: "看看珊瑚朝哪些方向長。", x: .06, y: -.11, size: 2.76, parkX: .32, parkY: -.17, parkSize: 1.36 },
+  { start: 0, title: "海龜", hint: "找一找，哪兩支鰭像船槳？", x: -.04, y: -.03, size: 1.42, parkX: -.34, parkY: -.01, parkSize: .58 },
+  { start: 5.4, title: "珊瑚", hint: "看看珊瑚朝哪些方向長。", x: .06, y: -.11, size: 2.76, parkX: .37, parkY: -.22, parkSize: 1.15 },
   { start: 10, title: "面額 1,000", hint: "找找大大的「1000」，它在鈔票哪裡？", x: .045, y: -.04, size: 2.02, parkX: .045, parkY: .10, parkSize: 1.44 },
   { start: 14.5, title: "把剪紙拼回鈔票", hint: "看看海龜、珊瑚和數字各落在哪裡。" },
 ];
@@ -31,18 +31,22 @@ export function buildTurtleAssembly(paperGeometry, cue) {
   sheet.position.z = -.006;
   group.add(sheet);
 
-  const cutouts = buildCutouts();
-  const holders = cutouts.map(({ frame }) => {
-    const holder = new Group();
-    holder.scale.set(1 / 800, 1 / 375, 1 / 375);
-    holder.add(frame);
-    group.add(holder);
-    return holder;
-  });
+  let cutouts;
   group.visible = false;
 
   return {
     group,
+    get ready() { return Boolean(cutouts); },
+    prepare(img) {
+      if (cutouts) return;
+      cutouts = buildCutouts(img).map((cutout) => {
+        const holder = new Group();
+        holder.scale.set(1 / 800, 1 / 375, 1 / 375);
+        holder.add(cutout.frame);
+        group.add(holder);
+        return { ...cutout, holder };
+      });
+    },
     reset() {
       group.visible = false;
       cue.hidden = true;
@@ -76,8 +80,7 @@ export function buildTurtleAssembly(paperGeometry, cue) {
       sheet.visible = sheetInk.opacity > 0;
 
       for (const [index, cutout] of cutouts.entries()) {
-        const { frame, center, materials } = cutout;
-        const holder = holders[index];
+        const { frame, center, materials, holder } = cutout;
         const current = steps[index];
         const localTime = time - current.start;
         holder.visible = localTime >= 0 && reveal < 1;
