@@ -3,7 +3,7 @@ import {
   LineLoop, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
   Points, PointsMaterial, Scene, SRGBColorSpace, Texture, Vector3, WebGLRenderer, WireframeGeometry,
 } from "three";
-import { assemblyDuration, buildTurtleAssembly } from "./turtle-assembly.js";
+import { buildCollage, collageDuration } from "./note-collage.js";
 
 const effects = {
   dive: (w, h, dir) => [w * .16 * dir, -h * .11, -w * .95, .2, -.45 * dir, .16 * dir],
@@ -71,9 +71,10 @@ function buildScene(stage) {
   paper.renderOrder = 2;
   paper.visible = false;
   scene.add(paper);
-  const assembly = buildTurtleAssembly(paperGeometry, stage.querySelector(".assembly-cue"));
+  const assembly = buildCollage(paperGeometry);
   scene.add(assembly.group);
   const textures = new Map();
+  const deferredUploads = new Set();
   let preparation = 0;
 
   const oldMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
@@ -102,6 +103,8 @@ function buildScene(stage) {
     planetMaterial.opacity = .28;
     sparkMaterial.opacity = .7;
     rings.children.forEach((ring, index) => { ring.material.opacity = .32 - index * .035; });
+    for (const upload of deferredUploads) queueUpload(upload);
+    deferredUploads.clear();
   }
 
   function draw(now) {
@@ -119,8 +122,8 @@ function buildScene(stage) {
         sparks.rotation.z = .14 * Math.sin(now * .00036);
       }
       if (flight) {
-        const { start, origin, previous, enter, direction, assemble } = flight;
-        const t = Math.max(0, Math.min((now - start) / (assemble ? assemblyDuration : 740), 1));
+        const { start, origin, previous, enter, direction, assemble, duration } = flight;
+        const t = Math.max(0, Math.min((now - start) / duration, 1));
         const remaining = (1 - t) ** 2;
         const swing = Math.sin(Math.PI * t) * (1 - t);
         const [x, y, z, rx, ry, rz] = enter;
@@ -128,7 +131,7 @@ function buildScene(stage) {
         paper.rotation.set(rx * remaining, ry * remaining, rz * remaining);
         paper.scale.set(origin.w, origin.h, 1);
         paperMaterial.opacity = assemble ? assembly.update(t, paper, direction) : Math.min(1, .25 + t * 6);
-        const exit = Math.min(assemble ? t * assemblyDuration / 650 : t * 2.3, 1);
+        const exit = Math.min(assemble ? t * duration / 650 : t * 2.3, 1);
         if (previous && exit < 1) {
           oldPaper.position.set(previous.x - direction * width * .44 * exit, previous.y + height * .12 * exit, -width * .23 * exit);
           oldPaper.rotation.set(-exit * .26, -direction * exit * .67, direction * exit * .14);
@@ -188,23 +191,26 @@ function buildScene(stage) {
 
   function prepare(slides, onReady) {
     const batch = ++preparation;
+    deferredUploads.clear();
     for (const slide of slides) {
       const img = slide.querySelector("img");
-      const assemble = slide.dataset.effect === "assemble";
-      if (textures.has(img) && (!assemble || assembly.ready)) {
+      const assemble = collageDuration(img) > 0;
+      if (textures.has(img) && (!assemble || assembly.ready(img))) {
         onReady?.(slide);
         continue;
       }
-      img.decode().then(() => assemble ? assembly.prepare(img) : undefined).then(() => {
+      img.decode().then(() => {
         if (batch !== preparation || unavailable || document.hidden) return;
-        if (textures.has(img)) {
-          onReady?.(slide);
-          return;
-        }
-        function upload() {
-          if (batch !== preparation || unavailable || document.hidden || textures.has(img)) return;
+        async function upload() {
+          if (batch !== preparation || unavailable || document.hidden) return;
           if (flight) {
-            setTimeout(upload, 110);
+            deferredUploads.add(upload);
+            return;
+          }
+          if (assemble) await assembly.prepare(img);
+          if (batch !== preparation || unavailable || document.hidden) return;
+          if (textures.has(img)) {
+            onReady?.(slide);
             return;
           }
           const texture = new Texture(img);
@@ -217,14 +223,19 @@ function buildScene(stage) {
             if (oldest) {
               oldest[1].dispose();
               textures.delete(oldest[0]);
+              assembly.release(oldest[0]);
             }
           }
           onReady?.(slide);
         }
-        if (window.requestIdleCallback) window.requestIdleCallback(upload, { timeout: 400 });
-        else setTimeout(upload, 90);
+        queueUpload(upload);
       }).catch(() => {});
     }
+  }
+
+  function queueUpload(upload) {
+    if (window.requestIdleCallback) window.requestIdleCallback(upload, { timeout: 400 });
+    else setTimeout(upload, 90);
   }
 
   renderer.domElement.addEventListener("webglcontextlost", (event) => {
@@ -237,6 +248,7 @@ function buildScene(stage) {
 
   return {
     prepare,
+    duration(slide) { return unavailable ? 0 : collageDuration(slide.querySelector("img")); },
     display(slide, direction, animate) {
       if (unavailable) return;
       endFlight();
@@ -245,12 +257,14 @@ function buildScene(stage) {
       active = slide;
       const origin = locate(slide);
       const texture = origin && textures.get(origin.img);
-      const assemble = slide.dataset.effect === "assemble";
-      if (animate && texture && width > 1 && (!assemble || assembly.ready)) {
+      const assemblyTime = origin && collageDuration(origin.img);
+      let started = false;
+      if (animate && texture && width > 1 && (!assemblyTime || assembly.ready(origin.img))) {
+        const assemble = Boolean(assemblyTime);
         paperMaterial.map = texture;
         paperMaterial.needsUpdate = true;
         paper.visible = true;
-        assembly.group.visible = assemble;
+        if (assemble) assembly.activate(slide, origin.img);
         const previousTexture = previous && textures.get(previous.img);
         if (previousTexture) {
           oldMaterial.map = previousTexture;
@@ -261,10 +275,13 @@ function buildScene(stage) {
         slide.classList.add("is-flying", "has-flown");
         flight = {
           slide, start: performance.now(), origin, previous: previousTexture && previous, direction, assemble,
-          enter: assemble ? [0, 0, 0, 0, 0, 0] : effects[slide.dataset.effect](width, height, direction),
+          duration: assemblyTime || 740,
+          enter: assemble ? [0, 0, 0, 0, 0, 0] : (effects[slide.dataset.effect] || effects.dive)(width, height, direction),
         };
+        started = true;
       }
       refresh();
+      return started;
     },
     motion(enabled, reduced) {
       if (unavailable) return;

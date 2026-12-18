@@ -17,10 +17,9 @@ const library = document.querySelector("#library");
 const album = document.querySelector(".library-album");
 const exchange = document.querySelector(".exchange-class");
 const enter = document.querySelector("#enter");
-const replayTurtle = document.querySelector("#replay-turtle");
+const replayButtons = [...track.querySelectorAll(".replay-collage")];
 const turtlePreview = location.hash === "#turtle";
 const duration = 9000;
-const turtleDuration = 28000;
 let scene;
 let current = 0;
 let playing = !reducedMotion.matches && !turtlePreview;
@@ -35,7 +34,7 @@ function schedule() {
   delete toolbar.dataset.playing;
   scene?.motion(playing && cover.hidden, reducedMotion.matches);
   if (!playing || document.hidden || !cover.hidden) return;
-  const delay = current === 0 && scene && !reducedMotion.matches ? turtleDuration : duration;
+  const delay = duration + (!reducedMotion.matches ? scene?.duration(slides[current]) || 0 : 0);
   // 換頁時讓進度條與播放計時同步歸零。
   toolbar.style.setProperty("--duration", `${delay}ms`);
   void toolbar.offsetWidth;
@@ -59,8 +58,12 @@ function update(index, announce = false, direction = 1, animate = false) {
   const nearby = nearbySlides();
   for (const item of nearby) item.querySelector("img").loading = "eager";
   stage.style.setProperty("--stage-accent", slide.style.getPropertyValue("--accent"));
-  scene?.display(slide, direction, animate && !reducedMotion.matches);
-  if (!reducedMotion.matches) scene?.prepare(nearby);
+  const allowMotion = animate && !reducedMotion.matches;
+  const started = scene?.display(slide, direction, allowMotion);
+  if (!reducedMotion.matches) scene?.prepare(nearby, (ready) => {
+    if (allowMotion && !started && ready === slide && slides[current] === ready && cover.hidden && !reducedMotion.matches
+      && scene.display(ready, direction, true)) schedule();
+  });
   counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
   if (announce) status.textContent = `第 ${current + 1} 張，共 ${slides.length} 張。${slide.dataset.name}`;
   schedule();
@@ -90,13 +93,10 @@ function browse(index) {
 play.addEventListener("click", () => setPlayback(!playing));
 document.querySelector("#previous").addEventListener("click", () => browse(current - 1));
 document.querySelector("#next").addEventListener("click", () => browse(current + 1));
-replayTurtle.addEventListener("click", () => {
+track.addEventListener("click", ({ target }) => {
+  if (!target.closest(".replay-collage")) return;
   setPlayback(false);
-  scene?.prepare(nearbySlides(), (ready) => {
-    if (ready === slides[0] && current === 0 && cover.hidden && !reducedMotion.matches && !document.hidden) {
-      scene.display(ready, 1, true);
-    }
-  });
+  playCollage();
 });
 gallery.addEventListener("focusin", ({ target }) => {
   if (target.matches(":focus-visible") && target !== play) setPlayback(false);
@@ -105,7 +105,7 @@ track.addEventListener("pointerdown", () => setPlayback(false), { passive: true 
 
 function settleScroll() {
   const index = Math.round(track.scrollLeft / track.clientWidth);
-  if (slides[index] && index !== current) update(index, !playing);
+  if (slides[index] && index !== current) update(index, !playing, Math.sign(index - current), true);
   else if (playing) schedule();
 }
 track.addEventListener("scroll", () => {
@@ -224,7 +224,22 @@ function closeLibrary(manual) {
   toolbar.inert = false;
   if (manual) play.focus();
   if (resumeAfterCover) setPlayback(true);
-  if (!reducedMotion.matches && !document.hidden) scene?.display(slides[current], 1, true);
+  playCollage();
+}
+
+function playCollage() {
+  if (!scene || !cover.hidden || reducedMotion.matches || document.hidden) return;
+  const slide = slides[current];
+  if (scene.display(slide, 1, true)) return;
+  scene.prepare(nearbySlides(), (ready) => {
+    if (ready === slide && slides[current] === slide && cover.hidden && !reducedMotion.matches && !document.hidden
+      && scene.display(slide, 1, true)) schedule();
+  });
+}
+
+function showReplayButtons(visible) {
+  if (!visible && document.activeElement?.matches(".replay-collage")) play.focus();
+  for (const button of replayButtons) button.hidden = !visible;
 }
 
 library.hidden = false;
@@ -256,16 +271,15 @@ document.addEventListener("visibilitychange", () => {
 });
 reducedMotion.addEventListener("change", ({ matches }) => {
   if (matches) {
-    if (document.activeElement === replayTurtle) play.focus();
-    replayTurtle.hidden = true;
+    showReplayButtons(false);
     clearTimeout(coverTimer);
     resumeAfterCover = false;
     setPlayback(false);
   }
   else {
     initScene();
-    replayTurtle.hidden = !scene || stage.querySelector(".world-scene")?.hidden !== false;
     schedule();
+    showReplayButtons(Boolean(scene?.duration(slides[current])));
   }
 });
 
@@ -291,16 +305,16 @@ function initScene() {
   if (scene || reducedMotion.matches || location.protocol === "file:") return;
   scene = window.createCurrencyScene?.(stage);
   if (!scene) return;
-  replayTurtle.hidden = false;
+  showReplayButtons(true);
   stage.querySelector(".world-scene").addEventListener("webglcontextlost", () => {
-    if (document.activeElement === replayTurtle) play.focus();
-    replayTurtle.hidden = true;
+    showReplayButtons(false);
+    schedule();
   });
   scene?.display(slides[current], 1, false);
   schedule();
   scene.prepare(nearbySlides(), (ready) => {
     if (ready === slides[0] && current === 0 && (playing || turtlePreview) && cover.hidden && !reducedMotion.matches && !document.hidden) {
-      scene.display(ready, 1, true);
+      if (scene.display(ready, 1, true)) schedule();
     }
   });
 }
