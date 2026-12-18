@@ -20,6 +20,7 @@ const enter = document.querySelector("#enter");
 const replayTurtle = document.querySelector("#replay-turtle");
 const turtlePreview = location.hash === "#turtle";
 const duration = 9000;
+const turtleDuration = 14000;
 let scene;
 let current = 0;
 let playing = !reducedMotion.matches && !turtlePreview;
@@ -34,10 +35,12 @@ function schedule() {
   delete toolbar.dataset.playing;
   scene?.motion(playing && cover.hidden, reducedMotion.matches);
   if (!playing || document.hidden || !cover.hidden) return;
+  const delay = current === 0 && scene && !reducedMotion.matches ? turtleDuration : duration;
   // 換頁時讓進度條與播放計時同步歸零。
+  toolbar.style.setProperty("--duration", `${delay}ms`);
   void toolbar.offsetWidth;
   toolbar.dataset.playing = "";
-  playbackTimer = setTimeout(() => show(current + 1), duration);
+  playbackTimer = setTimeout(() => show(current + 1), delay);
 }
 
 function nearbySlides() {
@@ -294,7 +297,7 @@ function initScene() {
     replayTurtle.hidden = true;
   });
   scene?.display(slides[current], 1, false);
-  scene?.motion(playing && cover.hidden, false);
+  schedule();
   scene.prepare(nearbySlides(), (ready) => {
     if (ready === slides[0] && current === 0 && (playing || turtlePreview) && cover.hidden && !reducedMotion.matches && !document.hidden) {
       scene.display(ready, 1, true);
@@ -302,7 +305,6 @@ function initScene() {
   });
 }
 
-toolbar.style.setProperty("--duration", `${duration}ms`);
 toolbar.hidden = false;
 update(0);
 setPlayback(playing);

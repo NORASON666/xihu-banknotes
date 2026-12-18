@@ -1,7 +1,8 @@
 import {
-  AdditiveBlending, BufferGeometry, Color, DynamicDrawUsage, Float32BufferAttribute, Group, LineBasicMaterial,
-  LineSegments, Mesh, MeshBasicMaterial, Points, PointsMaterial,
+  AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, Group, LineBasicMaterial,
+  LineSegments, Mesh, MeshBasicMaterial,
 } from "three";
+import { buildReliefs } from "./turtle-relief.js";
 
 // 路徑以 800 × 375 的票樣為座標，沿原圖的海龜、珊瑚與面額描線。
 const contours = [
@@ -47,9 +48,9 @@ const contours = [
   ]],
 ];
 
-export const assemblyDuration = 2050;
+export const assemblyDuration = 6500;
 
-export function ease(from, to, time) {
+function ease(from, to, time) {
   const t = Math.min(1, Math.max(0, (time - from) / (to - from)));
   return t * t * (3 - 2 * t);
 }
@@ -62,117 +63,88 @@ export function buildTurtleAssembly(paperGeometry, glow) {
   plate.renderOrder = 1;
   group.add(plate);
 
-  const nodes = [];
-  const links = [];
-  let seed = 440;
-  function random() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-
-  for (const [color, paths] of contours) {
-    for (const [pathIndex, path] of paths.entries()) {
+  const vertices = [];
+  const colors = [];
+  for (const [hue, paths] of contours) {
+    const color = new Color(hue);
+    for (const path of paths) {
       const anchors = path.split(" ").map((pair) => pair.split(",").map(Number));
-      const heading = random() * Math.PI * 2;
-      const delay = random() * .24;
-      const nodeColor = new Color(color);
-      let previous = -1;
-      function addPoint(px, py) {
-        const angle = heading + (random() - .5) * 1.05;
-        const distance = .46 + random() * .52;
-        const x = px / 800 - .5;
-        const y = .5 - py / 375;
-        nodes.push({
-          x, y, z: .0015,
-          dx: Math.cos(angle) * distance, dy: Math.sin(angle) * distance * 1.25,
-          dz: (random() - .65) * .85,
-          delay: delay + random() * .07 + (pathIndex % 3) * .022,
-          color: nodeColor,
-        });
-        const index = nodes.length - 1;
-        if (previous >= 0) links.push(previous, index);
-        previous = index;
-      }
-      addPoint(...anchors[0]);
       for (let i = 1; i < anchors.length; i += 1) {
-        const [x, y] = anchors[i - 1];
-        const [endX, endY] = anchors[i];
-        const steps = Math.ceil(Math.hypot(endX - x, endY - y) / 9);
-        for (let step = 1; step <= steps; step += 1) {
-          addPoint(x + (endX - x) * step / steps, y + (endY - y) * step / steps);
+        for (const [x, y] of [anchors[i - 1], anchors[i]]) {
+          vertices.push(x / 800 - .5, .5 - y / 375, .0015);
+          colors.push(color.r, color.g, color.b);
         }
       }
     }
   }
-
-  const points = new BufferGeometry();
-  const positions = new Float32BufferAttribute(nodes.length * 3, 3).setUsage(DynamicDrawUsage);
-  const pointColors = new Float32BufferAttribute(nodes.length * 4, 4).setUsage(DynamicDrawUsage);
-  points.setAttribute("position", positions);
-  points.setAttribute("color", pointColors);
-  const pointMaterial = new PointsMaterial({ map: glow, size: 7, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending });
-  const particles = new Points(points, pointMaterial);
-  particles.renderOrder = 4;
-  particles.frustumCulled = false;
-  group.add(particles);
-
   const wires = new BufferGeometry();
-  const edgeVertices = links.length + 2 * Math.ceil(nodes.length / 4);
-  const edges = new Float32BufferAttribute(edgeVertices * 3, 3).setUsage(DynamicDrawUsage);
-  const edgeColors = new Float32BufferAttribute(edgeVertices * 4, 4).setUsage(DynamicDrawUsage);
-  wires.setAttribute("position", edges);
-  wires.setAttribute("color", edgeColors);
+  wires.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  wires.setAttribute("color", new Float32BufferAttribute(colors, 3));
   const wireMaterial = new LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending });
   const wireframe = new LineSegments(wires, wireMaterial);
   wireframe.renderOrder = 3;
-  wireframe.frustumCulled = false;
   group.add(wireframe);
+
+  const reliefs = buildReliefs(glow);
+  const positions = [
+    { x: -.025, y: .04, z: .21, scale: 1.35, delay: 0 },
+    { x: .36, y: -.13, z: .19, scale: 1.28, delay: .035 },
+    { x: -.37, y: .34, z: .13, scale: 1.20, delay: .059 },
+  ];
+  for (const relief of reliefs) {
+    relief.group.scale.set(1 / 800, 1 / 375, 1 / 375);
+    group.add(relief.group);
+  }
   group.visible = false;
 
   return {
     group,
     update(time, paper, direction) {
-      const arrive = ease(0, .48, time);
-      const tilt = ease(.43, .70, time) * (1 - ease(.70, .97, time));
-      const settle = ease(.63, .98, time);
-      paper.position.z = -paper.scale.y * (.64 * (1 - arrive) + .30 * tilt);
-      paper.rotation.set(.12 * (1 - arrive) + .10 * tilt, direction * (.20 * (1 - arrive) - 1.02 * tilt), -.08 * (1 - arrive));
+      const landing = ease(.53, .77, time);
+      const flatten = ease(.58, .78, time);
+      const turn = ease(.23, .63, time);
+      const tilt = ease(.74, .88, time) * (1 - ease(.88, .99, time));
+      paper.position.z = -paper.scale.y * (.19 * tilt);
+      paper.rotation.set(.12 * tilt, direction * -.97 * tilt, 0);
       group.position.copy(paper.position);
       group.rotation.copy(paper.rotation);
       group.scale.set(paper.scale.x, paper.scale.y, paper.scale.y);
-      pointMaterial.size = Math.min(9, Math.max(5, paper.scale.x / 85));
-      pointMaterial.opacity = ease(0, .065, time) * (1 - ease(.50, .83, time));
-      wireMaterial.opacity = (1 - ease(.72, .94, time)) * .96;
-      plateMaterial.opacity = ease(.22, .49, time) * .97;
-      for (let index = 0; index < nodes.length; index += 1) {
-        const node = nodes[index];
-        const progress = ease(node.delay * .66, .36 + node.delay * .61, time);
-        const rest = 1 - progress;
-        const bend = Math.sin(progress * Math.PI) * .09;
-        positions.setXYZ(index, node.x + node.dx * rest - node.dy * bend,
-          node.y + node.dy * rest + node.dx * bend, node.z + node.dz * rest);
-        const strength = ease(node.delay * .30, node.delay * .30 + .065, time);
-        const { r, g, b } = node.color;
-        pointColors.setXYZW(index, r, g, b, strength);
-        if (index % 4 === 0) {
-          const tail = links.length + index / 2;
-          const length = rest * (1 - rest) * .31;
-          edges.setXYZ(tail, positions.getX(index), positions.getY(index), positions.getZ(index));
-          edges.setXYZ(tail + 1, positions.getX(index) + node.dx * length, positions.getY(index) + node.dy * length, positions.getZ(index) + node.dz * length);
-          edgeColors.setXYZW(tail, r, g, b, strength * rest * .73);
-          edgeColors.setXYZW(tail + 1, r, g, b, 0);
+      plateMaterial.opacity = ease(.58, .75, time) * .97;
+      wireMaterial.opacity = ease(.65, .78, time) * (1 - ease(.88, .99, time));
+
+      for (const [index, relief] of reliefs.entries()) {
+        const { x, y, z, scale, delay } = positions[index];
+        const { center, object, skin, line, light, particles, vertices, incoming, meshOpacity } = relief;
+        const localTime = time - delay;
+        const float = Math.sin(turn * Math.PI) * (1 - landing);
+        relief.group.visible = time < .82;
+        relief.group.position.set(
+          x * (1 - landing) + (center[0] / 800 - .5) * landing,
+          (y + .045 * float) * (1 - landing) + (.5 - center[1] / 375) * landing,
+          z * (1 - landing) + .004,
+        );
+        object.rotation.set(
+          (-.29 + .76 * turn) * (1 - flatten),
+          direction * (-.53 + .99 * turn) * (1 - flatten),
+          (.11 - .24 * turn) * (1 - flatten),
+        );
+        const size = scale + (1 - scale) * landing;
+        object.scale.set(size, size, size * (1 - flatten * .994));
+        const vanish = 1 - ease(.66, .81, time);
+        const form = ease(.10, .26, localTime) * vanish;
+        skin.opacity = form * meshOpacity * (1 - ease(.53, .75, time) * .76);
+        line.opacity = form * .56;
+        light.opacity = ease(-.015, .06, localTime) * (1 - ease(.20, .33, localTime));
+        if (!light.opacity) continue;
+        for (let i = 0; i < incoming.length; i += 1) {
+          const [dx, dy, dz, stagger] = incoming[i];
+          const rest = 1 - ease(stagger, .19 + stagger * .45, localTime);
+          particles.setXYZ(i, vertices[i * 3] + dx * rest,
+            vertices[i * 3 + 1] + dy * rest, vertices[i * 3 + 2] + dz * rest);
         }
+        particles.needsUpdate = true;
       }
-      for (let index = 0; index < links.length; index += 1) {
-        const nodeIndex = links[index];
-        const node = nodes[nodeIndex];
-        const delay = Math.max(node.delay, nodes[links[index ^ 1]].delay);
-        const strength = ease(.34 + delay * .61, .42 + delay * .61, time);
-        edges.setXYZ(index, positions.getX(nodeIndex), positions.getY(nodeIndex), positions.getZ(nodeIndex));
-        edgeColors.setXYZW(index, node.color.r, node.color.g, node.color.b, strength);
-      }
-      for (const attribute of [positions, pointColors, edges, edgeColors]) attribute.needsUpdate = true;
-      return settle;
+      return ease(.79, .99, time);
     },
   };
 }
