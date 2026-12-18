@@ -15,6 +15,7 @@ const catalogue = document.querySelector(".catalogue");
 const cover = document.querySelector(".library-cover");
 const library = document.querySelector("#library");
 const album = document.querySelector(".library-album");
+const exchange = document.querySelector(".exchange-class");
 const enter = document.querySelector("#enter");
 const duration = 9000;
 let scene;
@@ -37,6 +38,10 @@ function schedule() {
   playbackTimer = setTimeout(() => show(current + 1), duration);
 }
 
+function nearbySlides() {
+  return [0, 1, 2, -1].map((offset) => slides[(current + offset + slides.length) % slides.length]);
+}
+
 function update(index, announce = false, direction = 1, animate = false) {
   current = index;
   slides.forEach((slide, position) => {
@@ -46,12 +51,11 @@ function update(index, announce = false, direction = 1, animate = false) {
     if (!active) slide.classList.remove("has-flown");
   });
   const slide = slides[current];
-  // 預載附近票面，快速連續翻頁時也能交給 WebGL。
-  for (const offset of [-1, 0, 1, 2]) {
-    slides[(current + offset + slides.length) % slides.length].querySelector("img").loading = "eager";
-  }
+  const nearby = nearbySlides();
+  for (const item of nearby) item.querySelector("img").loading = "eager";
   stage.style.setProperty("--stage-accent", slide.style.getPropertyValue("--accent"));
   scene?.display(slide, direction, animate && !reducedMotion.matches);
+  if (!reducedMotion.matches) scene?.prepare(nearby);
   counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
   if (announce) status.textContent = `第 ${current + 1} 張，共 ${slides.length} 張。${slide.dataset.name}`;
   schedule();
@@ -103,7 +107,7 @@ track.addEventListener("scroll", () => {
 if ("onscrollend" in track) track.addEventListener("scrollend", settleScroll);
 
 document.addEventListener("keydown", (event) => {
-  if (event.altKey || event.ctrlKey || event.metaKey || picker.open || activities.open || album.open || !cover.hidden) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || picker.open || activities.open || album.open || exchange.open || !cover.hidden) return;
   if (event.target.closest("a, button")) return;
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
@@ -150,6 +154,47 @@ document.querySelector("#learn").addEventListener("click", () => {
   picture.alt = source.alt;
   activities.showModal();
 });
+const groupButtons = [...exchange.querySelectorAll("[data-groups]")];
+const walletIn = exchange.querySelector(".wallet-in");
+const walletOut = exchange.querySelector(".wallet-out");
+const exchangeResult = exchange.querySelector(".exchange-result");
+const exchangeAnswer = exchange.querySelector(".exchange-answer");
+
+function illustrateExchange(groups) {
+  groupButtons.forEach((button) => button.setAttribute("aria-pressed", Number(button.dataset.groups) === groups));
+  walletIn.replaceChildren();
+  walletOut.replaceChildren();
+  for (let index = 0; index < groups; index += 1) {
+    const coins = document.createElement("span");
+    coins.className = "coin-group";
+    for (let coin = 0; coin < 3; coin += 1) {
+      const piece = document.createElement("b");
+      piece.textContent = "10";
+      coins.append(piece);
+    }
+    const dollar = document.createElement("b");
+    dollar.textContent = "$1";
+    walletIn.append(coins);
+    walletOut.append(dollar);
+  }
+  exchangeResult.textContent = `${groups * 30} 元新臺幣可以換到 ${groups} 美元。`;
+  exchangeAnswer.open = false;
+  exchangeAnswer.querySelector("p").textContent = [
+    "還不夠，還差 1 美元。",
+    "剛剛好！2 美元可以買一張貼紙。",
+    "買完一張貼紙，還剩 1 美元。",
+  ][groups - 1];
+}
+
+function openExchange() {
+  setPlayback(false);
+  illustrateExchange(1);
+  exchange.showModal();
+}
+
+document.querySelector("#exchange").addEventListener("click", openExchange);
+groupButtons.forEach((button) => button.addEventListener("click", () => illustrateExchange(Number(button.dataset.groups))));
+
 function openLibrary() {
   resumeAfterCover = playing;
   cover.hidden = false;
@@ -230,6 +275,7 @@ function initScene() {
   if (scene || reducedMotion.matches || location.protocol === "file:") return;
   scene = window.createCurrencyScene?.(stage);
   scene?.display(slides[current], 1, false);
+  scene?.prepare(nearbySlides());
   scene?.motion(playing && cover.hidden, false);
   const first = slides[current];
   if (scene && current === 0 && playing && cover.hidden) {
@@ -243,6 +289,7 @@ toolbar.style.setProperty("--duration", `${duration}ms`);
 toolbar.hidden = false;
 update(0);
 setPlayback(playing);
-if (!reducedMotion.matches && location.hash !== "#show") openLibrary();
+if (location.hash === "#exchange") openExchange();
+else if (!reducedMotion.matches && location.hash !== "#show") openLibrary();
 // 先呈現可用的票面與控制，再初始化 WebGL。
 requestAnimationFrame(() => initScene());

@@ -6,16 +6,16 @@ import {
 
 const effects = {
   dive: (w, h, dir) => [w * .16 * dir, -h * .11, -w * .95, .2, -.45 * dir, .16 * dir],
-  flip: (w, h, dir) => [w * .18 * dir, h * .04, -w * .3, -.1, 1.48 * dir, -.16 * dir],
+  flip: (w, h, dir) => [w * .18 * dir, h * .04, -w * .3, -.1, 1.05 * dir, -.16 * dir],
   drift: (w, h, dir) => [-w * .32 * dir, h * .57, -w * .2, .6, -.6 * dir, .48 * dir],
   orbit: (w, h, dir) => [w * .54 * dir, h * .18, -w * .33, -.24, -.65 * dir, -.63 * dir],
-  lift: (w, h, dir) => [-w * .12 * dir, -h * .56, -w * .16, 1.25, -.08 * dir, .22 * dir],
-  sweep: (w, h, dir) => [w * .8 * dir, -h * .05, -w * .06, -.08, -1.16 * dir, .21 * dir],
+  lift: (w, h, dir) => [-w * .12 * dir, -h * .56, -w * .16, .92, -.08 * dir, .22 * dir],
+  sweep: (w, h, dir) => [w * .8 * dir, -h * .05, -w * .06, -.08, -.91 * dir, .21 * dir],
 };
 
 function buildScene(stage) {
   const renderer = new WebGLRenderer({ alpha: true, antialias: false, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.45));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
   renderer.domElement.className = "world-scene";
   renderer.domElement.setAttribute("aria-hidden", "true");
   stage.append(renderer.domElement);
@@ -70,18 +70,15 @@ function buildScene(stage) {
   paper.renderOrder = 2;
   paper.visible = false;
   scene.add(paper);
-  const paperTexture = new Texture();
-  paperTexture.colorSpace = SRGBColorSpace;
-  paperMaterial.map = paperTexture;
+  const textures = new Map();
+  let preparation = 0;
 
   const oldMaterial = new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
   const oldPaper = new Mesh(paperGeometry, oldMaterial);
   oldPaper.renderOrder = 1;
   oldPaper.visible = false;
   scene.add(oldPaper);
-  const oldTexture = new Texture();
-  oldTexture.colorSpace = SRGBColorSpace;
-  oldMaterial.map = oldTexture;
+
 
   const targetColor = new Color("#77ffdf");
   let width = 1;
@@ -102,7 +99,7 @@ function buildScene(stage) {
 
   function draw(now) {
     if (unavailable || document.hidden) return;
-    if (flight || now - lastFrame > 32 || !inMotion) {
+    if (flight || now - lastFrame > 36 || !inMotion) {
       lastFrame = now;
       planetMaterial.color.lerp(targetColor, .16);
       sparkMaterial.color.lerp(targetColor, .15);
@@ -116,15 +113,15 @@ function buildScene(stage) {
       }
       if (flight) {
         const { start, origin, previous, enter, direction } = flight;
-        const t = Math.min((now - start) / 1230, 1);
-        const remaining = (1 - t) ** 3;
+        const t = Math.max(0, Math.min((now - start) / 740, 1));
+        const remaining = (1 - t) ** 2;
         const swing = Math.sin(Math.PI * t) * (1 - t);
         const [x, y, z, rx, ry, rz] = enter;
         paper.position.set(origin.x + x * remaining, origin.y + y * remaining + height * .052 * swing, z * remaining);
         paper.rotation.set(rx * remaining, ry * remaining, rz * remaining);
         paper.scale.set(origin.w, origin.h, 1);
         paperMaterial.opacity = Math.min(1, .25 + t * 6);
-        const exit = Math.min(t * 3.3, 1);
+        const exit = Math.min(t * 2.3, 1);
         if (previous && exit < 1) {
           oldPaper.position.set(previous.x - direction * width * .44 * exit, previous.y + height * .12 * exit, -width * .23 * exit);
           oldPaper.rotation.set(-exit * .26, -direction * exit * .67, direction * exit * .14);
@@ -168,10 +165,46 @@ function buildScene(stage) {
   function locate(slide) {
     const img = slide.querySelector("img");
     if (!img.complete || !img.naturalWidth) return;
-    const rect = img.getBoundingClientRect();
+    // 以固定的圖框定位，避免讀到 CSS 備援動畫剛旋轉過的票面。
+    const mat = img.parentElement.getBoundingClientRect();
     const box = stage.getBoundingClientRect();
     const left = slide.getBoundingClientRect().left;
-    return { img, w: rect.width, h: rect.height, x: rect.left - left + rect.width / 2 - width / 2, y: height / 2 - (rect.top - box.top + rect.height / 2) };
+    return {
+      img, w: img.offsetWidth, h: img.offsetHeight,
+      x: mat.left - left + mat.width / 2 - width / 2,
+      y: height / 2 - (mat.top - box.top + mat.height / 2),
+    };
+  }
+
+  function prepare(slides) {
+    const batch = ++preparation;
+    for (const slide of slides) {
+      const img = slide.querySelector("img");
+      if (textures.has(img)) continue;
+      img.decode().then(() => {
+        function upload() {
+          if (batch !== preparation || unavailable || document.hidden || textures.has(img)) return;
+          if (flight) {
+            setTimeout(upload, 110);
+            return;
+          }
+          const texture = new Texture(img);
+          texture.colorSpace = SRGBColorSpace;
+          texture.needsUpdate = true;
+          renderer.initTexture(texture);
+          textures.set(img, texture);
+          if (textures.size > 6) {
+            const oldest = [...textures].find(([, item]) => item !== paperMaterial.map && item !== oldMaterial.map);
+            if (oldest) {
+              oldest[1].dispose();
+              textures.delete(oldest[0]);
+            }
+          }
+        }
+        if (window.requestIdleCallback) window.requestIdleCallback(upload, { timeout: 400 });
+        else setTimeout(upload, 90);
+      }).catch(() => {});
+    }
   }
 
   renderer.domElement.addEventListener("webglcontextlost", (event) => {
@@ -183,6 +216,7 @@ function buildScene(stage) {
   });
 
   return {
+    prepare,
     display(slide, direction, animate) {
       if (unavailable) return;
       endFlight();
@@ -190,19 +224,21 @@ function buildScene(stage) {
       const previous = active && active !== slide && locate(active);
       active = slide;
       const origin = locate(slide);
-      if (animate && origin && width > 1) {
-        paperTexture.image = origin.img;
-        paperTexture.needsUpdate = true;
+      const texture = origin && textures.get(origin.img);
+      if (animate && texture && width > 1) {
+        paperMaterial.map = texture;
+        paperMaterial.needsUpdate = true;
         paper.visible = true;
-        if (previous) {
-          oldTexture.image = previous.img;
-          oldTexture.needsUpdate = true;
+        const previousTexture = previous && textures.get(previous.img);
+        if (previousTexture) {
+          oldMaterial.map = previousTexture;
+          oldMaterial.needsUpdate = true;
           oldPaper.visible = true;
         }
         // 台上的原圖持續保留，動畫完成後以同一個位置接回清晰票面。
         slide.classList.add("is-flying", "has-flown");
         flight = {
-          slide, start: performance.now(), origin, previous, direction,
+          slide, start: performance.now(), origin, previous: previousTexture && previous, direction,
           enter: effects[slide.dataset.effect](width, height, direction),
         };
       }

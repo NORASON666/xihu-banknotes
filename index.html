@@ -22,7 +22,8 @@
         <button class="play" type="button"><span class="play-icon" aria-hidden="true">Ⅱ</span><span class="play-label">暫停</span></button>
         <button id="choose" type="button" aria-haspopup="dialog">選鈔票</button>
         <button id="learn" type="button" aria-haspopup="dialog">看圖小任務</button>
-        <span class="counter" aria-hidden="true">01 / 20</span>
+        <button id="exchange" type="button" aria-haspopup="dialog">匯率小教室</button>
+        <span class="counter" aria-hidden="true">01 / 30</span>
         <div class="arrows">
           <button type="button" id="previous" aria-label="上一張">←</button>
           <button type="button" id="next" aria-label="下一張">→</button>
@@ -31,7 +32,7 @@
       <div class="stage">
         <div class="track" tabindex="0" role="group" aria-label="展品">
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 1 張，共 20 張" data-name="馬爾地夫，1,000拉菲亞，海龜與珊瑚"
+            aria-label="第 1 張，共 30 張" data-name="馬爾地夫，1,000拉菲亞，海龜與珊瑚"
             data-effect="dive" style="--tone: #103d42; --accent: #65f8eb; --ratio: 2.13441">
             <div class="exhibit">
               <div class="plate-head">
@@ -57,7 +58,7 @@
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 2 張，共 20 張" data-name="馬爾地夫，1,000拉菲亞，鯨鯊"
+            aria-label="第 2 張，共 30 張" data-name="馬爾地夫，1,000拉菲亞，鯨鯊"
             data-effect="flip" style="--tone: #172355; --accent: #a4d5ff; --ratio: 2.13441">
             <div class="exhibit">
               <div class="plate-head">
@@ -83,164 +84,60 @@
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 3 張，共 20 張" data-name="馬爾地夫，5拉菲亞，足球"
-            data-effect="drift" style="--tone: #401d48; --accent: #ffabed; --ratio: 2.13415">
+            aria-label="第 3 張，共 30 張" data-name="臺灣，10元（舊臺幣），臺灣銀行與肖像"
+            data-effect="drift" style="--tone: #174143; --accent: #7fddd8; --ratio: 1.88425">
             <div class="exhibit">
               <div class="plate-head">
-                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
-                <div class="denomination"><p><span>5</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
+                <div class="country"><p lang="en">TAIWAN</p><h2>臺灣</h2></div>
+                <div class="denomination"><p><span>10</span> 元（舊臺幣）</p><p class="currency-code">歷史幣別</p></div>
               </div>
               <figure>
                 <div class="artwork">
-                  <div class="mat"><img src="assets/mvr5.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫5拉菲亞紙鈔，圖案為足球"></div>
+                  <div class="mat"><img src="assets/twd10-old.webp" width="1400" height="743" loading="lazy" decoding="async" alt="臺灣10元（舊臺幣）紙鈔，圖案為臺灣銀行與肖像"></div>
                 </div>
                 <figcaption>
-                  <div><p class="feature">足球</p><p class="hint">找找球員腳邊的足球。</p></div>
-                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
+                  <div><p class="feature">臺灣銀行與肖像</p><p class="hint">找找肖像左邊的銀行大樓。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:ChinaTaiwanP1937-10Yuan-1946_f.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：臺灣銀行／Wikimedia Commons（另開分頁）">臺灣銀行／Wikimedia Commons ↗</a>
                 </figcaption>
               </figure>
               <template class="activity">
                 <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找球員腳邊的足球。</p></li>
-                  <li><h3>中年級・說一說</h3><p>看球員的姿勢，猜猜他下一秒會做什麼。</p></li>
-                  <li><h3>高年級・想一想</h3><p>如果要畫一項臺灣常見的運動，你會挑哪個動作？</p></li>
+                  <li><h3>低年級・找一找</h3><p>找找肖像左邊的銀行大樓。</p></li>
+                  <li><h3>中年級・說一說</h3><p>票面也寫著「拾圓」，你能找到同一個數字的另一種寫法嗎？</p></li>
+                  <li><h3>高年級・想一想</h3><p>這張票面和你平常看到的新臺幣有什麼相同和不同？</p></li>
                 </ol>
               </template>
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 4 張，共 20 張" data-name="馬爾地夫，10拉菲亞，爬椰子樹"
-            data-effect="orbit" style="--tone: #504629; --accent: #fff39d; --ratio: 2.13415">
+            aria-label="第 4 張，共 30 張" data-name="巴西，50克魯賽羅，肖像與彩色曲線"
+            data-effect="orbit" style="--tone: #523027; --accent: #ffd085; --ratio: 2.28758">
             <div class="exhibit">
               <div class="plate-head">
-                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
-                <div class="denomination"><p><span>10</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
+                <div class="country"><p lang="en">BRAZIL</p><h2>巴西</h2></div>
+                <div class="denomination"><p><span>50</span> 克魯賽羅</p><p class="currency-code">歷史幣別</p></div>
               </div>
               <figure>
                 <div class="artwork">
-                  <div class="mat"><img src="assets/mvr10.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫10拉菲亞紙鈔，圖案為爬椰子樹"></div>
+                  <div class="mat"><img src="assets/brc50.webp" width="1400" height="612" loading="lazy" decoding="async" alt="巴西50克魯賽羅紙鈔，圖案為肖像與彩色曲線"></div>
                 </div>
                 <figcaption>
-                  <div><p class="feature">爬椰子樹</p><p class="hint">找找攀在樹幹上的人。</p></div>
-                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
+                  <div><p class="feature">肖像與彩色曲線</p><p class="hint">找找兩個大大的 50。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:50_Cruzeioros_(_1942_-1967).png" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：巴西政府／Wikimedia Commons（另開分頁）">巴西政府／Wikimedia Commons ↗</a>
                 </figcaption>
               </figure>
               <template class="activity">
                 <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找攀在樹幹上的人。</p></li>
-                  <li><h3>中年級・說一說</h3><p>看他手腳的位置，想想他怎麼抓穩樹幹。</p></li>
-                  <li><h3>高年級・想一想</h3><p>椰子樹出現在鈔票上，可能與島上的生活有什麼關係？</p></li>
+                  <li><h3>低年級・找一找</h3><p>找找兩個大大的 50。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看看肖像兩旁的花紋，哪些地方像照鏡子？</p></li>
+                  <li><h3>高年級・想一想</h3><p>舊幣會改名。你覺得要怎麼幫大家認得新舊貨幣？</p></li>
                 </ol>
               </template>
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 5 張，共 20 張" data-name="馬爾地夫，100拉菲亞，傳統服飾"
-            data-effect="lift" style="--tone: #4d182a; --accent: #ffb9af; --ratio: 2.13415">
-            <div class="exhibit">
-              <div class="plate-head">
-                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
-                <div class="denomination"><p><span>100</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
-              </div>
-              <figure>
-                <div class="artwork">
-                  <div class="mat"><img src="assets/mvr100.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫100拉菲亞紙鈔，圖案為傳統服飾"></div>
-                </div>
-                <figcaption>
-                  <div><p class="feature">傳統服飾</p><p class="hint">找找右邊穿紅衣的人。</p></div>
-                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
-                </figcaption>
-              </figure>
-              <template class="activity">
-                <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找右邊穿紅衣的人。</p></li>
-                  <li><h3>中年級・說一說</h3><p>觀察衣服的花紋，說出一個你看見的細節。</p></li>
-                  <li><h3>高年級・想一想</h3><p>哪些衣服會讓人聯想到特定的節日或文化？</p></li>
-                </ol>
-              </template>
-            </div>
-          </article>
-          <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 6 張，共 20 張" data-name="馬爾地夫，500拉菲亞，木雕工藝"
-            data-effect="sweep" style="--tone: #572c19; --accent: #ffd49c; --ratio: 2.13415">
-            <div class="exhibit">
-              <div class="plate-head">
-                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
-                <div class="denomination"><p><span>500</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
-              </div>
-              <figure>
-                <div class="artwork">
-                  <div class="mat"><img src="assets/mvr500.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫500拉菲亞紙鈔，圖案為木雕工藝"></div>
-                </div>
-                <figcaption>
-                  <div><p class="feature">木雕工藝</p><p class="hint">找找正在用工具工作的人。</p></div>
-                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
-                </figcaption>
-              </figure>
-              <template class="activity">
-                <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找正在用工具工作的人。</p></li>
-                  <li><h3>中年級・說一說</h3><p>鈔票裡有木雕和手工製作。你能指出一個動作嗎？</p></li>
-                  <li><h3>高年級・想一想</h3><p>為什麼有些國家會把日常手藝畫進鈔票？</p></li>
-                </ol>
-              </template>
-            </div>
-          </article>
-          <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 7 張，共 20 張" data-name="越南，500越南盾，港口與起重機"
-            data-effect="dive" style="--tone: #47263c; --accent: #ffc1d8; --ratio: 2.02977">
-            <div class="exhibit">
-              <div class="plate-head">
-                <div class="country"><p lang="en">VIETNAM</p><h2>越南</h2></div>
-                <div class="denomination"><p><span>500</span> 越南盾</p><p class="currency-code">VND ₫</p></div>
-              </div>
-              <figure>
-                <div class="artwork">
-                  <div class="mat"><img src="assets/vnd500.webp" width="1500" height="739" loading="lazy" decoding="async" alt="越南500越南盾紙鈔，圖案為港口與起重機"></div>
-                </div>
-                <figcaption>
-                  <div><p class="feature">港口與起重機</p><p class="hint">找找比船還高的起重機。</p></div>
-                  <a href="https://commons.wikimedia.org/wiki/File:Vietnam_500_dong_banknote,_1988_back_side.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：MATOP 0506／Wikimedia Commons（另開分頁）">MATOP 0506／Wikimedia Commons ↗</a>
-                </figcaption>
-              </figure>
-              <template class="activity">
-                <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找比船還高的起重機。</p></li>
-                  <li><h3>中年級・說一說</h3><p>看起重機在港口的位置，想想它能幫忙搬什麼。</p></li>
-                  <li><h3>高年級・想一想</h3><p>為什麼港口也可以代表一個國家的生活和工作？</p></li>
-                </ol>
-              </template>
-            </div>
-          </article>
-          <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 8 張，共 20 張" data-name="菲律賓，500披索，1949 年舊鈔上的肖像"
-            data-effect="flip" style="--tone: #443624; --accent: #f0d69e; --ratio: 2.41935">
-            <div class="exhibit">
-              <div class="plate-head">
-                <div class="country"><p lang="en">PHILIPPINES</p><h2>菲律賓</h2></div>
-                <div class="denomination"><p><span>500</span> 披索</p><p class="currency-code">PHP ₱</p></div>
-              </div>
-              <figure>
-                <div class="artwork">
-                  <div class="mat"><img src="assets/php500.webp" width="1500" height="620" loading="lazy" decoding="async" alt="菲律賓500披索紙鈔，圖案為1949 年舊鈔上的肖像"></div>
-                </div>
-                <figcaption>
-                  <div><p class="feature">1949 年舊鈔上的肖像</p><p class="hint">找找左邊戴帽子的人。</p></div>
-                  <a href="https://commons.wikimedia.org/wiki/File:500-peso_VICTORY-CBP_banknote_obverse.png" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：Wikimedia Commons（另開分頁）">Wikimedia Commons ↗</a>
-                </figcaption>
-              </figure>
-              <template class="activity">
-                <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找左邊戴帽子的人。</p></li>
-                  <li><h3>中年級・說一說</h3><p>看看中央的大字和兩側圖案，說說你第一眼看見什麼。</p></li>
-                  <li><h3>高年級・想一想</h3><p>舊鈔上的文字和人物能告訴我們哪些歷史線索？</p></li>
-                </ol>
-              </template>
-            </div>
-          </article>
-          <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 9 張，共 20 張" data-name="日本，10日圓，國會議事堂"
-            data-effect="drift" style="--tone: #174637; --accent: #b4f7c3; --ratio: 1.84438">
+            aria-label="第 5 張，共 30 張" data-name="日本，10日圓，國會議事堂"
+            data-effect="lift" style="--tone: #174637; --accent: #b4f7c3; --ratio: 1.84438">
             <div class="exhibit">
               <div class="plate-head">
                 <div class="country"><p lang="en">JAPAN</p><h2>日本</h2></div>
@@ -265,137 +162,85 @@
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 10 張，共 20 張" data-name="美國，1美元，1896 年銀券上的歷史寓意"
-            data-effect="orbit" style="--tone: #303935; --accent: #ebf2ce; --ratio: 2.22883">
+            aria-label="第 6 張，共 30 張" data-name="埃及，1埃及鎊，駱駝與兩種文字"
+            data-effect="sweep" style="--tone: #5b402e; --accent: #ffe9a1; --ratio: 2.04673">
             <div class="exhibit">
               <div class="plate-head">
-                <div class="country"><p lang="en">UNITED STATES</p><h2>美國</h2></div>
-                <div class="denomination"><p><span>1</span> 美元</p><p class="currency-code">USD $</p></div>
+                <div class="country"><p lang="en">EGYPT</p><h2>埃及</h2></div>
+                <div class="denomination"><p><span>1</span> 埃及鎊</p><p class="currency-code">EGP・歷史版</p></div>
               </div>
               <figure>
                 <div class="artwork">
-                  <div class="mat"><img src="assets/usd1.webp" width="1500" height="673" loading="lazy" decoding="async" alt="美國1美元紙鈔，圖案為1896 年銀券上的歷史寓意"></div>
+                  <div class="mat"><img src="assets/egp1.webp" width="657" height="321" loading="lazy" decoding="async" alt="埃及1埃及鎊紙鈔，圖案為駱駝與兩種文字"></div>
                 </div>
                 <figcaption>
-                  <div><p class="feature">1896 年銀券上的歷史寓意</p><p class="hint">找找畫面右邊打開的書。</p></div>
-                  <a href="https://commons.wikimedia.org/wiki/File:US-$1-SC-1896-Fr-224-(3923429)-front_only.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：史密森尼學會國家錢幣收藏（另開分頁）">史密森尼學會國家錢幣收藏 ↗</a>
+                  <div><p class="feature">駱駝與兩種文字</p><p class="hint">找找中間的駱駝。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:Egyptian_First_pound_bill.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：M. Abuhelwa／Wikimedia Commons（另開分頁）">M. Abuhelwa／Wikimedia Commons ↗</a>
                 </figcaption>
               </figure>
               <template class="activity">
                 <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找畫面右邊打開的書。</p></li>
-                  <li><h3>中年級・說一說</h3><p>畫面像一幅故事插畫。哪個角色可能正在教，哪個在學？</p></li>
-                  <li><h3>高年級・想一想</h3><p>和常見的一美元肖像相比，這張銀券用圖畫說了什麼故事？</p></li>
+                  <li><h3>低年級・找一找</h3><p>找找中間的駱駝。</p></li>
+                  <li><h3>中年級・說一說</h3><p>票面有阿拉伯文和英文。你能找出兩種不同的字形嗎？</p></li>
+                  <li><h3>高年級・想一想</h3><p>如果一張鈔票印著兩種語言，可能方便了哪些人？</p></li>
                 </ol>
               </template>
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 11 張，共 20 張" data-name="德國，100,000馬克，1923 年的十萬馬克"
-            data-effect="lift" style="--tone: #362644; --accent: #e3bfff; --ratio: 1.60396">
+            aria-label="第 7 張，共 30 張" data-name="馬爾地夫，5拉菲亞，足球"
+            data-effect="dive" style="--tone: #401d48; --accent: #ffabed; --ratio: 2.13415">
             <div class="exhibit">
               <div class="plate-head">
-                <div class="country"><p lang="en">GERMANY</p><h2>德國</h2></div>
-                <div class="denomination"><p><span>100,000</span> 馬克</p><p class="currency-code">歷史幣別</p></div>
+                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
+                <div class="denomination"><p><span>5</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
               </div>
               <figure>
                 <div class="artwork">
-                  <div class="mat"><img src="assets/dem100000.webp" width="648" height="404" loading="lazy" decoding="async" alt="德國100,000馬克紙鈔，圖案為1923 年的十萬馬克"></div>
+                  <div class="mat"><img src="assets/mvr5.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫5拉菲亞紙鈔，圖案為足球"></div>
                 </div>
                 <figcaption>
-                  <div><p class="feature">1923 年的十萬馬克</p><p class="hint">找找票面左下的人像。</p></div>
-                  <a href="https://commons.wikimedia.org/wiki/File:Banknote03.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：Waterborough／Wikimedia Commons（另開分頁）">Waterborough／Wikimedia Commons ↗</a>
+                  <div><p class="feature">足球</p><p class="hint">找找球員腳邊的足球。</p></div>
+                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
                 </figcaption>
               </figure>
               <template class="activity">
                 <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找票面左下的人像。</p></li>
-                  <li><h3>中年級・說一說</h3><p>試著讀出十萬。它有幾個零？</p></li>
-                  <li><h3>高年級・想一想</h3><p>面額上的零很多，就一定能買很多東西嗎？為什麼？</p></li>
+                  <li><h3>低年級・找一找</h3><p>找找球員腳邊的足球。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看球員的姿勢，猜猜他下一秒會做什麼。</p></li>
+                  <li><h3>高年級・想一想</h3><p>如果要畫一項臺灣常見的運動，你會挑哪個動作？</p></li>
                 </ol>
               </template>
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 12 張，共 20 張" data-name="英國，5英鎊，邱吉爾與西敏宮"
-            data-effect="sweep" style="--tone: #103b42; --accent: #9bffda; --ratio: 1.92568">
+            aria-label="第 8 張，共 30 張" data-name="墨西哥，20披索，放射花紋與紅印章"
+            data-effect="flip" style="--tone: #563f2d; --accent: #fdf1b9; --ratio: 2.28758">
             <div class="exhibit">
               <div class="plate-head">
-                <div class="country"><p lang="en">UNITED KINGDOM</p><h2>英國</h2></div>
-                <div class="denomination"><p><span>5</span> 英鎊</p><p class="currency-code">GBP £</p></div>
+                <div class="country"><p lang="en">MEXICO</p><h2>墨西哥</h2></div>
+                <div class="denomination"><p><span>20</span> 披索</p><p class="currency-code">歷史版</p></div>
               </div>
               <figure>
                 <div class="artwork">
-                  <div class="mat"><img src="assets/gbp5.jpg" width="570" height="296" loading="lazy" decoding="async" alt="英國5英鎊紙鈔，圖案為邱吉爾與西敏宮"></div>
+                  <div class="mat"><img src="assets/mxp20.webp" width="1400" height="612" loading="lazy" decoding="async" alt="墨西哥20披索紙鈔，圖案為放射花紋與紅印章"></div>
                 </div>
                 <figcaption>
-                  <div><p class="feature">邱吉爾與西敏宮</p><p class="hint">找找邱吉爾旁邊的鐘塔。</p></div>
-                  <a href="https://www.bankofengland.co.uk/banknotes/5-pound-note" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：英格蘭銀行（另開分頁）">英格蘭銀行 ↗</a>
+                  <div><p class="feature">放射花紋與紅印章</p><p class="hint">找找像太陽一樣往外張開的線。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:Billete_de_20_pesos_del_Gobierno_Provisional_de_México_(reverso).jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：Wikimedia Commons（另開分頁）">Wikimedia Commons ↗</a>
                 </figcaption>
               </figure>
               <template class="activity">
                 <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找邱吉爾旁邊的鐘塔。</p></li>
-                  <li><h3>中年級・說一說</h3><p>看看他的表情，再找找窗框裡還藏著哪些圖案。</p></li>
-                  <li><h3>高年級・想一想</h3><p>比較兩張英國鈔票，為什麼同一個國家會選不同職業的人？</p></li>
+                  <li><h3>低年級・找一找</h3><p>找找像太陽一樣往外張開的線。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看看紅色印章壓到哪個圖案，說說兩個形狀有什麼不同。</p></li>
+                  <li><h3>高年級・想一想</h3><p>印章和署名能提供哪些線索，讓我們知道這張舊鈔從哪裡來？</p></li>
                 </ol>
               </template>
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 13 張，共 20 張" data-name="英國，10英鎊，作家珍・奧斯汀"
-            data-effect="dive" style="--tone: #562e1e; --accent: #ffd3a7; --ratio: 1.90000">
-            <div class="exhibit">
-              <div class="plate-head">
-                <div class="country"><p lang="en">UNITED KINGDOM</p><h2>英國</h2></div>
-                <div class="denomination"><p><span>10</span> 英鎊</p><p class="currency-code">GBP £</p></div>
-              </div>
-              <figure>
-                <div class="artwork">
-                  <div class="mat"><img src="assets/gbp10.jpg" width="570" height="300" loading="lazy" decoding="async" alt="英國10英鎊紙鈔，圖案為作家珍・奧斯汀"></div>
-                </div>
-                <figcaption>
-                  <div><p class="feature">作家珍・奧斯汀</p><p class="hint">找找戴著帽子的作家。</p></div>
-                  <a href="https://www.bankofengland.co.uk/banknotes/polymer-10-pound-note" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：英格蘭銀行（另開分頁）">英格蘭銀行 ↗</a>
-                </figcaption>
-              </figure>
-              <template class="activity">
-                <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找戴著帽子的作家。</p></li>
-                  <li><h3>中年級・說一說</h3><p>除了肖像，還可以找到建築。你會把自己的故事寫在哪裡？</p></li>
-                  <li><h3>高年級・想一想</h3><p>如果要選一位你知道的作家上鈔票，你會用什麼圖案介紹他？</p></li>
-                </ol>
-              </template>
-            </div>
-          </article>
-          <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 14 張，共 20 張" data-name="英國，20英鎊，畫家透納與帆船"
-            data-effect="flip" style="--tone: #302141; --accent: #e9c5ff; --ratio: 1.90476">
-            <div class="exhibit">
-              <div class="plate-head">
-                <div class="country"><p lang="en">UNITED KINGDOM</p><h2>英國</h2></div>
-                <div class="denomination"><p><span>20</span> 英鎊</p><p class="currency-code">GBP £</p></div>
-              </div>
-              <figure>
-                <div class="artwork">
-                  <div class="mat"><img src="assets/gbp20.jpg" width="520" height="273" loading="lazy" decoding="async" alt="英國20英鎊紙鈔，圖案為畫家透納與帆船"></div>
-                </div>
-                <figcaption>
-                  <div><p class="feature">畫家透納與帆船</p><p class="hint">找找透納肖像旁邊的船。</p></div>
-                  <a href="https://www.bankofengland.co.uk/banknotes/polymer-20-pound-note" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：英格蘭銀行（另開分頁）">英格蘭銀行 ↗</a>
-                </figcaption>
-              </figure>
-              <template class="activity">
-                <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找透納肖像旁邊的船。</p></li>
-                  <li><h3>中年級・說一說</h3><p>帆船來自透納的畫。比一比，船和人哪一個比較醒目？</p></li>
-                  <li><h3>高年級・想一想</h3><p>央行把畫家和他的作品放在一起，這和只放肖像有什麼不同？</p></li>
-                </ol>
-              </template>
-            </div>
-          </article>
-          <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 15 張，共 20 張" data-name="英國，50英鎊，數學家艾倫・圖靈"
+            aria-label="第 9 張，共 30 張" data-name="英國，50英鎊，數學家艾倫・圖靈"
             data-effect="drift" style="--tone: #571627; --accent: #ffa9bd; --ratio: 1.86885">
             <div class="exhibit">
               <div class="plate-head">
@@ -421,60 +266,242 @@
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 16 張，共 20 張" data-name="歐元區，5歐元，古典式拱門"
-            data-effect="orbit" style="--tone: #203548; --accent: #cbecff; --ratio: 1.93182">
+            aria-label="第 10 張，共 30 張" data-name="葡萄牙，5埃斯庫多，作家與裝飾圖案"
+            data-effect="orbit" style="--tone: #294538; --accent: #c3f8d0; --ratio: 1.55643">
             <div class="exhibit">
               <div class="plate-head">
-                <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
-                <div class="denomination"><p><span>5</span> 歐元</p><p class="currency-code">EUR €</p></div>
+                <div class="country"><p lang="en">PORTUGAL</p><h2>葡萄牙</h2></div>
+                <div class="denomination"><p><span>5</span> 埃斯庫多</p><p class="currency-code">歷史幣別</p></div>
               </div>
               <figure>
                 <div class="artwork">
-                  <div class="mat"><img src="assets/eur5.jpg" width="340" height="176" loading="lazy" decoding="async" alt="歐元區5歐元紙鈔，圖案為古典式拱門"></div>
+                  <div class="mat"><img src="assets/pte5.webp" width="1186" height="762" loading="lazy" decoding="async" alt="葡萄牙5埃斯庫多紙鈔，圖案為作家與裝飾圖案"></div>
                 </div>
                 <figcaption>
-                  <div><p class="feature">古典式拱門</p><p class="hint">找找像半個圓的門。</p></div>
-                  <a href="https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.en.html" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：歐洲中央銀行（另開分頁）">歐洲中央銀行 ↗</a>
+                  <div><p class="feature">作家與裝飾圖案</p><p class="hint">找找中間有鬍子的人。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:Portugal_currency_5_Escudos_banknote_of_1920,_Alexandre_Herculano.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：葡萄牙銀行／Wikimedia Commons（另開分頁）">葡萄牙銀行／Wikimedia Commons ↗</a>
                 </figcaption>
               </figure>
               <template class="activity">
                 <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>找找像半個圓的門。</p></li>
-                  <li><h3>中年級・說一說</h3><p>比一比門洞和旁邊的直線，哪裡圓、哪裡直？</p></li>
-                  <li><h3>高年級・想一想</h3><p>歐元區有許多國家，為什麼會用一種共同的建築風格？</p></li>
+                  <li><h3>低年級・找一找</h3><p>找找中間有鬍子的人。</p></li>
+                  <li><h3>中年級・說一說</h3><p>這是作家亞歷山大・埃爾庫拉諾。找一找肖像旁邊還畫了什麼。</p></li>
+                  <li><h3>高年級・想一想</h3><p>如果要用畫面介紹一位歷史作家，你會加入哪些線索？</p></li>
                 </ol>
               </template>
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 17 張，共 20 張" data-name="歐元區，10歐元，羅馬式拱門"
-            data-effect="lift" style="--tone: #551a25; --accent: #ffb3ab; --ratio: 1.91053">
+            aria-label="第 11 張，共 30 張" data-name="印尼，1印尼盾，藍色肖像與盾形花紋"
+            data-effect="lift" style="--tone: #244258; --accent: #a8deff; --ratio: 2.07101">
             <div class="exhibit">
               <div class="plate-head">
-                <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
-                <div class="denomination"><p><span>10</span> 歐元</p><p class="currency-code">EUR €</p></div>
+                <div class="country"><p lang="en">INDONESIA</p><h2>印尼</h2></div>
+                <div class="denomination"><p><span>1</span> 印尼盾</p><p class="currency-code">IDR Rp・歷史版</p></div>
               </div>
               <figure>
                 <div class="artwork">
-                  <div class="mat"><img src="assets/eur10.jpg" width="363" height="190" loading="lazy" decoding="async" alt="歐元區10歐元紙鈔，圖案為羅馬式拱門"></div>
+                  <div class="mat"><img src="assets/idr1.webp" width="1400" height="676" loading="lazy" decoding="async" alt="印尼1印尼盾紙鈔，圖案為藍色肖像與盾形花紋"></div>
                 </div>
                 <figcaption>
-                  <div><p class="feature">羅馬式拱門</p><p class="hint">數一數套在一起的圓拱。</p></div>
-                  <a href="https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.en.html" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：歐洲中央銀行（另開分頁）">歐洲中央銀行 ↗</a>
+                  <div><p class="feature">藍色肖像與盾形花紋</p><p class="hint">找找左邊的人和右邊的圓花紋。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:IND-17-Republik_Indonesia-1_Rupiah_(1945).jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：史密森尼學會國家錢幣收藏（另開分頁）">史密森尼學會國家錢幣收藏 ↗</a>
                 </figcaption>
               </figure>
               <template class="activity">
                 <ol class="learning">
-                  <li><h3>低年級・找一找</h3><p>數一數套在一起的圓拱。</p></li>
-                  <li><h3>中年級・說一說</h3><p>把這張和 20 歐元比一比，哪一張的門頂是圓的？</p></li>
-                  <li><h3>高年級・想一想</h3><p>重複的拱形會讓門看起來有什麼感覺？你會怎麼設計？</p></li>
+                  <li><h3>低年級・找一找</h3><p>找找左邊的人和右邊的圓花紋。</p></li>
+                  <li><h3>中年級・說一說</h3><p>拿這張和印度 1 盧比比一比，都是 1，外觀一樣嗎？</p></li>
+                  <li><h3>高年級・想一想</h3><p>兩張鈔票都寫 1，為什麼不能只用這個數字判斷能換多少錢？</p></li>
                 </ol>
               </template>
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 18 張，共 20 張" data-name="歐元區，20歐元，哥德式尖拱"
-            data-effect="sweep" style="--tone: #153659; --accent: #94dcff; --ratio: 1.84804">
+            aria-label="第 12 張，共 30 張" data-name="越南，500越南盾，港口與起重機"
+            data-effect="sweep" style="--tone: #47263c; --accent: #ffc1d8; --ratio: 2.02977">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">VIETNAM</p><h2>越南</h2></div>
+                <div class="denomination"><p><span>500</span> 越南盾</p><p class="currency-code">VND ₫</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/vnd500.webp" width="1500" height="739" loading="lazy" decoding="async" alt="越南500越南盾紙鈔，圖案為港口與起重機"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">港口與起重機</p><p class="hint">找找比船還高的起重機。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:Vietnam_500_dong_banknote,_1988_back_side.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：MATOP 0506／Wikimedia Commons（另開分頁）">MATOP 0506／Wikimedia Commons ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找比船還高的起重機。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看起重機在港口的位置，想想它能幫忙搬什麼。</p></li>
+                  <li><h3>高年級・想一想</h3><p>為什麼港口也可以代表一個國家的生活和工作？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 13 張，共 30 張" data-name="奧地利，10克朗，藍色肖像與紅字"
+            data-effect="dive" style="--tone: #103952; --accent: #9ae2ff; --ratio: 1.92308">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">AUSTRIA</p><h2>奧地利</h2></div>
+                <div class="denomination"><p><span>10</span> 克朗</p><p class="currency-code">歷史幣別</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/atkr10.webp" width="1400" height="728" loading="lazy" decoding="async" alt="奧地利10克朗紙鈔，圖案為藍色肖像與紅字"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">藍色肖像與紅字</p><p class="hint">找找藍色圓圈中的人臉。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:10_kronen_1920_obverse.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：維也納博物館／CC0（另開分頁）">維也納博物館／CC0 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找藍色圓圈中的人臉。</p></li>
+                  <li><h3>中年級・說一說</h3><p>紅字印在票面右邊，和原有藍色花紋看起來有什麼不同？</p></li>
+                  <li><h3>高年級・想一想</h3><p>如果一張已經印好的鈔票需要補充新訊息，為什麼有人會採用加印？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 14 張，共 30 張" data-name="美國，1美元，1896 年銀券上的歷史寓意"
+            data-effect="flip" style="--tone: #303935; --accent: #ebf2ce; --ratio: 2.22883">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">UNITED STATES</p><h2>美國</h2></div>
+                <div class="denomination"><p><span>1</span> 美元</p><p class="currency-code">USD $</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/usd1.webp" width="1500" height="673" loading="lazy" decoding="async" alt="美國1美元紙鈔，圖案為1896 年銀券上的歷史寓意"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">1896 年銀券上的歷史寓意</p><p class="hint">找找畫面右邊打開的書。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:US-$1-SC-1896-Fr-224-(3923429)-front_only.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：史密森尼學會國家錢幣收藏（另開分頁）">史密森尼學會國家錢幣收藏 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找畫面右邊打開的書。</p></li>
+                  <li><h3>中年級・說一說</h3><p>畫面像一幅故事插畫。哪個角色可能正在教，哪個在學？</p></li>
+                  <li><h3>高年級・想一想</h3><p>和常見的一美元肖像相比，這張銀券用圖畫說了什麼故事？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 15 張，共 30 張" data-name="加拿大，1加幣，老鈔上的橢圓肖像"
+            data-effect="drift" style="--tone: #303c3a; --accent: #d8ebe4; --ratio: 2.04391">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">CANADA</p><h2>加拿大</h2></div>
+                <div class="denomination"><p><span>1</span> 加幣</p><p class="currency-code">CAD $・歷史版</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/cad1.webp" width="1024" height="501" loading="lazy" decoding="async" alt="加拿大1加幣紙鈔，圖案為老鈔上的橢圓肖像"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">老鈔上的橢圓肖像</p><p class="hint">找找左邊橢圓形裡的人。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:Bank_of_Canada_one_dollar_note,_1935.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：加拿大銀行／Wikimedia Commons（另開分頁）">加拿大銀行／Wikimedia Commons ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找左邊橢圓形裡的人。</p></li>
+                  <li><h3>中年級・說一說</h3><p>數一數，在哪幾個角落看得到面額 1？</p></li>
+                  <li><h3>高年級・想一想</h3><p>比較加拿大的 1 元和美國的 1 元，同樣用「Dollar」，要怎麼分辨？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 16 張，共 30 張" data-name="菲律賓，500披索，1949 年舊鈔上的肖像"
+            data-effect="orbit" style="--tone: #443624; --accent: #f0d69e; --ratio: 2.41935">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">PHILIPPINES</p><h2>菲律賓</h2></div>
+                <div class="denomination"><p><span>500</span> 披索</p><p class="currency-code">PHP ₱</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/php500.webp" width="1500" height="620" loading="lazy" decoding="async" alt="菲律賓500披索紙鈔，圖案為1949 年舊鈔上的肖像"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">1949 年舊鈔上的肖像</p><p class="hint">找找左邊戴帽子的人。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:500-peso_VICTORY-CBP_banknote_obverse.png" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：Wikimedia Commons（另開分頁）">Wikimedia Commons ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找左邊戴帽子的人。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看看中央的大字和兩側圖案，說說你第一眼看見什麼。</p></li>
+                  <li><h3>高年級・想一想</h3><p>舊鈔上的文字和人物能告訴我們哪些歷史線索？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 17 張，共 30 張" data-name="印度，1盧比，鈔票上的硬幣"
+            data-effect="lift" style="--tone: #55432d; --accent: #ffdda9; --ratio: 1.82767">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">INDIA</p><h2>印度</h2></div>
+                <div class="denomination"><p><span>1</span> 盧比</p><p class="currency-code">INR ₹・歷史版</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/inr1.webp" width="753" height="412" loading="lazy" decoding="async" alt="印度1盧比紙鈔，圖案為鈔票上的硬幣"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">鈔票上的硬幣</p><p class="hint">找找左上角那枚圓圓的硬幣。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:1917-1930_Issue_rupee_1_note_obverse.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：Wikimedia Commons（另開分頁）">Wikimedia Commons ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找左上角那枚圓圓的硬幣。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看看紙鈔上的硬幣和大字，哪裡可以找到面額？</p></li>
+                  <li><h3>高年級・想一想</h3><p>為什麼紙鈔上可能會畫一枚硬幣？這對使用的人有什麼幫助？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 18 張，共 30 張" data-name="英國，10英鎊，作家珍・奧斯汀"
+            data-effect="sweep" style="--tone: #562e1e; --accent: #ffd3a7; --ratio: 1.90000">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">UNITED KINGDOM</p><h2>英國</h2></div>
+                <div class="denomination"><p><span>10</span> 英鎊</p><p class="currency-code">GBP £</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/gbp10.jpg" width="570" height="300" loading="lazy" decoding="async" alt="英國10英鎊紙鈔，圖案為作家珍・奧斯汀"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">作家珍・奧斯汀</p><p class="hint">找找戴著帽子的作家。</p></div>
+                  <a href="https://www.bankofengland.co.uk/banknotes/polymer-10-pound-note" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：英格蘭銀行（另開分頁）">英格蘭銀行 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找戴著帽子的作家。</p></li>
+                  <li><h3>中年級・說一說</h3><p>除了肖像，還可以找到建築。你會把自己的故事寫在哪裡？</p></li>
+                  <li><h3>高年級・想一想</h3><p>如果要選一位你知道的作家上鈔票，你會用什麼圖案介紹他？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 19 張，共 30 張" data-name="歐元區，20歐元，哥德式尖拱"
+            data-effect="dive" style="--tone: #153659; --accent: #94dcff; --ratio: 1.84804">
             <div class="exhibit">
               <div class="plate-head">
                 <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
@@ -499,8 +526,190 @@
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 19 張，共 20 張" data-name="歐元區，50歐元，文藝復興式窗門"
-            data-effect="dive" style="--tone: #583114; --accent: #ffcb84; --ratio: 1.82110">
+            aria-label="第 20 張，共 30 張" data-name="馬爾地夫，10拉菲亞，爬椰子樹"
+            data-effect="flip" style="--tone: #504629; --accent: #fff39d; --ratio: 2.13415">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
+                <div class="denomination"><p><span>10</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/mvr10.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫10拉菲亞紙鈔，圖案為爬椰子樹"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">爬椰子樹</p><p class="hint">找找攀在樹幹上的人。</p></div>
+                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找攀在樹幹上的人。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看他手腳的位置，想想他怎麼抓穩樹幹。</p></li>
+                  <li><h3>高年級・想一想</h3><p>椰子樹出現在鈔票上，可能與島上的生活有什麼關係？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 21 張，共 30 張" data-name="歐元區，5歐元，古典式拱門"
+            data-effect="drift" style="--tone: #203548; --accent: #cbecff; --ratio: 1.93182">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
+                <div class="denomination"><p><span>5</span> 歐元</p><p class="currency-code">EUR €</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/eur5.jpg" width="340" height="176" loading="lazy" decoding="async" alt="歐元區5歐元紙鈔，圖案為古典式拱門"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">古典式拱門</p><p class="hint">找找像半個圓的門。</p></div>
+                  <a href="https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.en.html" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：歐洲中央銀行（另開分頁）">歐洲中央銀行 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找像半個圓的門。</p></li>
+                  <li><h3>中年級・說一說</h3><p>比一比門洞和旁邊的直線，哪裡圓、哪裡直？</p></li>
+                  <li><h3>高年級・想一想</h3><p>歐元區有許多國家，為什麼會用一種共同的建築風格？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 22 張，共 30 張" data-name="德國，100,000馬克，1923 年的十萬馬克"
+            data-effect="orbit" style="--tone: #362644; --accent: #e3bfff; --ratio: 1.60396">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">GERMANY</p><h2>德國</h2></div>
+                <div class="denomination"><p><span>100,000</span> 馬克</p><p class="currency-code">歷史幣別</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/dem100000.webp" width="648" height="404" loading="lazy" decoding="async" alt="德國100,000馬克紙鈔，圖案為1923 年的十萬馬克"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">1923 年的十萬馬克</p><p class="hint">找找票面左下的人像。</p></div>
+                  <a href="https://commons.wikimedia.org/wiki/File:Banknote03.jpg" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：Waterborough／Wikimedia Commons（另開分頁）">Waterborough／Wikimedia Commons ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找票面左下的人像。</p></li>
+                  <li><h3>中年級・說一說</h3><p>試著讀出十萬。它有幾個零？</p></li>
+                  <li><h3>高年級・想一想</h3><p>面額上的零很多，就一定能買很多東西嗎？為什麼？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 23 張，共 30 張" data-name="馬爾地夫，100拉菲亞，傳統服飾"
+            data-effect="lift" style="--tone: #4d182a; --accent: #ffb9af; --ratio: 2.13415">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
+                <div class="denomination"><p><span>100</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/mvr100.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫100拉菲亞紙鈔，圖案為傳統服飾"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">傳統服飾</p><p class="hint">找找右邊穿紅衣的人。</p></div>
+                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找右邊穿紅衣的人。</p></li>
+                  <li><h3>中年級・說一說</h3><p>觀察衣服的花紋，說出一個你看見的細節。</p></li>
+                  <li><h3>高年級・想一想</h3><p>哪些衣服會讓人聯想到特定的節日或文化？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 24 張，共 30 張" data-name="英國，5英鎊，邱吉爾與西敏宮"
+            data-effect="sweep" style="--tone: #103b42; --accent: #9bffda; --ratio: 1.92568">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">UNITED KINGDOM</p><h2>英國</h2></div>
+                <div class="denomination"><p><span>5</span> 英鎊</p><p class="currency-code">GBP £</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/gbp5.jpg" width="570" height="296" loading="lazy" decoding="async" alt="英國5英鎊紙鈔，圖案為邱吉爾與西敏宮"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">邱吉爾與西敏宮</p><p class="hint">找找邱吉爾旁邊的鐘塔。</p></div>
+                  <a href="https://www.bankofengland.co.uk/banknotes/5-pound-note" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：英格蘭銀行（另開分頁）">英格蘭銀行 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找邱吉爾旁邊的鐘塔。</p></li>
+                  <li><h3>中年級・說一說</h3><p>看看他的表情，再找找窗框裡還藏著哪些圖案。</p></li>
+                  <li><h3>高年級・想一想</h3><p>比較兩張英國鈔票，為什麼同一個國家會選不同職業的人？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 25 張，共 30 張" data-name="歐元區，10歐元，羅馬式拱門"
+            data-effect="dive" style="--tone: #551a25; --accent: #ffb3ab; --ratio: 1.91053">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
+                <div class="denomination"><p><span>10</span> 歐元</p><p class="currency-code">EUR €</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/eur10.jpg" width="363" height="190" loading="lazy" decoding="async" alt="歐元區10歐元紙鈔，圖案為羅馬式拱門"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">羅馬式拱門</p><p class="hint">數一數套在一起的圓拱。</p></div>
+                  <a href="https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.en.html" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：歐洲中央銀行（另開分頁）">歐洲中央銀行 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>數一數套在一起的圓拱。</p></li>
+                  <li><h3>中年級・說一說</h3><p>把這張和 20 歐元比一比，哪一張的門頂是圓的？</p></li>
+                  <li><h3>高年級・想一想</h3><p>重複的拱形會讓門看起來有什麼感覺？你會怎麼設計？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 26 張，共 30 張" data-name="馬爾地夫，500拉菲亞，木雕工藝"
+            data-effect="flip" style="--tone: #572c19; --accent: #ffd49c; --ratio: 2.13415">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">MALDIVES</p><h2>馬爾地夫</h2></div>
+                <div class="denomination"><p><span>500</span> 拉菲亞</p><p class="currency-code">MVR Rf</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/mvr500.webp" width="1400" height="656" loading="lazy" decoding="async" alt="馬爾地夫500拉菲亞紙鈔，圖案為木雕工藝"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">木雕工藝</p><p class="hint">找找正在用工具工作的人。</p></div>
+                  <a href="https://www.mma.gov.mv/#/currency/randhihafaheh" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：馬爾地夫金融管理局（另開分頁）">馬爾地夫金融管理局 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找正在用工具工作的人。</p></li>
+                  <li><h3>中年級・說一說</h3><p>鈔票裡有木雕和手工製作。你能指出一個動作嗎？</p></li>
+                  <li><h3>高年級・想一想</h3><p>為什麼有些國家會把日常手藝畫進鈔票？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 27 張，共 30 張" data-name="歐元區，50歐元，文藝復興式窗門"
+            data-effect="drift" style="--tone: #583114; --accent: #ffcb84; --ratio: 1.82110">
             <div class="exhibit">
               <div class="plate-head">
                 <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
@@ -525,8 +734,34 @@
             </div>
           </article>
           <article class="slide" role="group" aria-roledescription="投影片"
-            aria-label="第 20 張，共 20 張" data-name="歐元區，100歐元，巴洛克與洛可可式門拱"
-            data-effect="flip" style="--tone: #203c29; --accent: #c5ffad; --ratio: 1.91284">
+            aria-label="第 28 張，共 30 張" data-name="英國，20英鎊，畫家透納與帆船"
+            data-effect="orbit" style="--tone: #302141; --accent: #e9c5ff; --ratio: 1.90476">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">UNITED KINGDOM</p><h2>英國</h2></div>
+                <div class="denomination"><p><span>20</span> 英鎊</p><p class="currency-code">GBP £</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/gbp20.jpg" width="520" height="273" loading="lazy" decoding="async" alt="英國20英鎊紙鈔，圖案為畫家透納與帆船"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">畫家透納與帆船</p><p class="hint">找找透納肖像旁邊的船。</p></div>
+                  <a href="https://www.bankofengland.co.uk/banknotes/polymer-20-pound-note" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：英格蘭銀行（另開分頁）">英格蘭銀行 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找透納肖像旁邊的船。</p></li>
+                  <li><h3>中年級・說一說</h3><p>帆船來自透納的畫。比一比，船和人哪一個比較醒目？</p></li>
+                  <li><h3>高年級・想一想</h3><p>央行把畫家和他的作品放在一起，這和只放肖像有什麼不同？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 29 張，共 30 張" data-name="歐元區，100歐元，巴洛克與洛可可式門拱"
+            data-effect="lift" style="--tone: #203c29; --accent: #c5ffad; --ratio: 1.91284">
             <div class="exhibit">
               <div class="plate-head">
                 <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
@@ -546,6 +781,32 @@
                   <li><h3>低年級・找一找</h3><p>找找大門上彎彎的花紋。</p></li>
                   <li><h3>中年級・說一說</h3><p>比較 5 歐元和 100 歐元：哪一張的裝飾更複雜？</p></li>
                   <li><h3>高年級・想一想</h3><p>如果只能用輪廓來分辨不同時代的拱門，你會留下哪些線條？</p></li>
+                </ol>
+              </template>
+            </div>
+          </article>
+          <article class="slide" role="group" aria-roledescription="投影片"
+            aria-label="第 30 張，共 30 張" data-name="歐元區，200歐元，鐵與玻璃的建築"
+            data-effect="sweep" style="--tone: #4f441e; --accent: #ffe995; --ratio: 1.99083">
+            <div class="exhibit">
+              <div class="plate-head">
+                <div class="country"><p lang="en">EURO AREA</p><h2>歐元區</h2></div>
+                <div class="denomination"><p><span>200</span> 歐元</p><p class="currency-code">EUR €</p></div>
+              </div>
+              <figure>
+                <div class="artwork">
+                  <div class="mat"><img src="assets/eur200.jpg" width="434" height="218" loading="lazy" decoding="async" alt="歐元區200歐元紙鈔，圖案為鐵與玻璃的建築"></div>
+                </div>
+                <figcaption>
+                  <div><p class="feature">鐵與玻璃的建築</p><p class="hint">找找像玻璃格子的大門。</p></div>
+                  <a href="https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.en.html" target="_blank" rel="noopener noreferrer" aria-label="圖像來源：歐洲中央銀行（另開分頁）">歐洲中央銀行 ↗</a>
+                </figcaption>
+              </figure>
+              <template class="activity">
+                <ol class="learning">
+                  <li><h3>低年級・找一找</h3><p>找找像玻璃格子的大門。</p></li>
+                  <li><h3>中年級・說一說</h3><p>拿它和 20 歐元的尖拱比一比，哪一張有更多像格子的線條？</p></li>
+                  <li><h3>高年級・想一想</h3><p>新材料出現後，建築能多做哪些以前不容易做的形狀？</p></li>
                 </ol>
               </template>
             </div>
@@ -579,6 +840,29 @@
     <dialog class="picker" aria-labelledby="picker-title">
       <div class="dialog-head"><h2 id="picker-title">選一張鈔票</h2><form method="dialog"><button type="submit" aria-label="關閉鈔票圖鑑" autofocus>✕</button></form></div>
       <div class="catalogue"></div>
+    </dialog>
+    <dialog class="exchange-class" aria-labelledby="exchange-title">
+      <div class="dialog-head"><h2 id="exchange-title">匯率小教室</h2><form method="dialog"><button type="submit" aria-label="關閉匯率小教室" autofocus>✕</button></form></div>
+      <p class="exchange-intro">去旅行時，有些地方要用當地的錢買東西。<strong>匯率告訴你，兩種錢可以怎麼換。</strong></p>
+      <p class="practice-label">下面是練習用的換法。真的去換錢時，換法可能會變。</p>
+      <div class="exchange-rule">
+        <div><span>拿出</span><strong>30 元新臺幣</strong></div>
+        <b aria-label="可以換到">→</b>
+        <div><span>換到</span><strong>1 美元</strong></div>
+      </div>
+      <p class="exchange-prompt"><strong>試一試</strong>　你想拿幾組 30 元去換？</p>
+      <div class="exchange-groups" role="group" aria-label="拿幾組新臺幣去換">
+        <button type="button" data-groups="1" aria-pressed="true">1 組</button>
+        <button type="button" data-groups="2" aria-pressed="false">2 組</button>
+        <button type="button" data-groups="3" aria-pressed="false">3 組</button>
+      </div>
+      <div class="wallets" aria-hidden="true">
+        <div class="wallet-in"></div><b>→</b><div class="wallet-out"></div>
+      </div>
+      <p class="exchange-result" role="status">30 元新臺幣可以換到 1 美元。</p>
+      <p class="exchange-shop">一張貼紙要 2 美元。你換到的錢夠嗎？</p>
+      <details class="exchange-answer"><summary>看看答案</summary><p>還不夠，還差 1 美元。</p></details>
+      <p class="exchange-takeaway">記得看數字後面的「元新臺幣」或「美元」。就算數字相同，兩種錢也可能換到不同的金額。</p>
     </dialog>
     <dialog class="activities" aria-labelledby="activity-title">
       <div class="dialog-head"><h2 id="activity-title">看圖小任務</h2><form method="dialog"><button type="submit" aria-label="關閉看圖小任務" autofocus>✕</button></form></div>
