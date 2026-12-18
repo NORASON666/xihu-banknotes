@@ -17,10 +17,12 @@ const library = document.querySelector("#library");
 const album = document.querySelector(".library-album");
 const exchange = document.querySelector(".exchange-class");
 const enter = document.querySelector("#enter");
+const replayTurtle = document.querySelector("#replay-turtle");
+const turtlePreview = location.hash === "#turtle";
 const duration = 9000;
 let scene;
 let current = 0;
-let playing = !reducedMotion.matches;
+let playing = !reducedMotion.matches && !turtlePreview;
 let playbackTimer;
 let settleTimer;
 let lastScroll = 0;
@@ -85,6 +87,14 @@ function browse(index) {
 play.addEventListener("click", () => setPlayback(!playing));
 document.querySelector("#previous").addEventListener("click", () => browse(current - 1));
 document.querySelector("#next").addEventListener("click", () => browse(current + 1));
+replayTurtle.addEventListener("click", () => {
+  setPlayback(false);
+  scene?.prepare(nearbySlides(), (ready) => {
+    if (ready === slides[0] && current === 0 && cover.hidden && !reducedMotion.matches && !document.hidden) {
+      scene.display(ready, 1, true);
+    }
+  });
+});
 gallery.addEventListener("focusin", ({ target }) => {
   if (target.matches(":focus-visible") && target !== play) setPlayback(false);
 });
@@ -243,12 +253,15 @@ document.addEventListener("visibilitychange", () => {
 });
 reducedMotion.addEventListener("change", ({ matches }) => {
   if (matches) {
+    if (document.activeElement === replayTurtle) play.focus();
+    replayTurtle.hidden = true;
     clearTimeout(coverTimer);
     resumeAfterCover = false;
     setPlayback(false);
   }
   else {
     initScene();
+    replayTurtle.hidden = !scene || stage.querySelector(".world-scene")?.hidden !== false;
     schedule();
   }
 });
@@ -274,15 +287,19 @@ if (document.fullscreenEnabled && board.requestFullscreen) {
 function initScene() {
   if (scene || reducedMotion.matches || location.protocol === "file:") return;
   scene = window.createCurrencyScene?.(stage);
+  if (!scene) return;
+  replayTurtle.hidden = false;
+  stage.querySelector(".world-scene").addEventListener("webglcontextlost", () => {
+    if (document.activeElement === replayTurtle) play.focus();
+    replayTurtle.hidden = true;
+  });
   scene?.display(slides[current], 1, false);
-  scene?.prepare(nearbySlides());
   scene?.motion(playing && cover.hidden, false);
-  const first = slides[current];
-  if (scene && current === 0 && playing && cover.hidden) {
-    first.querySelector("img").decode().then(() => {
-      if (current === 0 && playing && cover.hidden && !reducedMotion.matches && !document.hidden) scene.display(first, 1, true);
-    }).catch(() => {});
-  }
+  scene.prepare(nearbySlides(), (ready) => {
+    if (ready === slides[0] && current === 0 && (playing || turtlePreview) && cover.hidden && !reducedMotion.matches && !document.hidden) {
+      scene.display(ready, 1, true);
+    }
+  });
 }
 
 toolbar.style.setProperty("--duration", `${duration}ms`);
@@ -290,6 +307,6 @@ toolbar.hidden = false;
 update(0);
 setPlayback(playing);
 if (location.hash === "#exchange") openExchange();
-else if (!reducedMotion.matches && location.hash !== "#show") openLibrary();
+else if (!reducedMotion.matches && !turtlePreview && location.hash !== "#show") openLibrary();
 // 先呈現可用的票面與控制，再初始化 WebGL。
 requestAnimationFrame(() => initScene());

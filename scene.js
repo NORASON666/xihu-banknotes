@@ -3,6 +3,7 @@ import {
   LineLoop, LineSegments, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry,
   Points, PointsMaterial, Scene, SRGBColorSpace, Texture, Vector3, WebGLRenderer, WireframeGeometry,
 } from "three";
+import { assemblyDuration, buildTurtleAssembly } from "./turtle-assembly.js";
 
 const effects = {
   dive: (w, h, dir) => [w * .16 * dir, -h * .11, -w * .95, .2, -.45 * dir, .16 * dir],
@@ -70,6 +71,8 @@ function buildScene(stage) {
   paper.renderOrder = 2;
   paper.visible = false;
   scene.add(paper);
+  const assembly = buildTurtleAssembly(paperGeometry, sparkMaterial.map);
+  scene.add(assembly.group);
   const textures = new Map();
   let preparation = 0;
 
@@ -95,6 +98,7 @@ function buildScene(stage) {
     flight = undefined;
     paper.visible = false;
     oldPaper.visible = false;
+    assembly.group.visible = false;
   }
 
   function draw(now) {
@@ -112,16 +116,16 @@ function buildScene(stage) {
         sparks.rotation.z = .14 * Math.sin(now * .00036);
       }
       if (flight) {
-        const { start, origin, previous, enter, direction } = flight;
-        const t = Math.max(0, Math.min((now - start) / 740, 1));
+        const { start, origin, previous, enter, direction, assemble } = flight;
+        const t = Math.max(0, Math.min((now - start) / (assemble ? assemblyDuration : 740), 1));
         const remaining = (1 - t) ** 2;
         const swing = Math.sin(Math.PI * t) * (1 - t);
         const [x, y, z, rx, ry, rz] = enter;
         paper.position.set(origin.x + x * remaining, origin.y + y * remaining + height * .052 * swing, z * remaining);
         paper.rotation.set(rx * remaining, ry * remaining, rz * remaining);
         paper.scale.set(origin.w, origin.h, 1);
-        paperMaterial.opacity = Math.min(1, .25 + t * 6);
-        const exit = Math.min(t * 2.3, 1);
+        paperMaterial.opacity = assemble ? assembly.update(t, paper, direction) : Math.min(1, .25 + t * 6);
+        const exit = Math.min(t * (assemble ? 6 : 2.3), 1);
         if (previous && exit < 1) {
           oldPaper.position.set(previous.x - direction * width * .44 * exit, previous.y + height * .12 * exit, -width * .23 * exit);
           oldPaper.rotation.set(-exit * .26, -direction * exit * .67, direction * exit * .14);
@@ -176,11 +180,14 @@ function buildScene(stage) {
     };
   }
 
-  function prepare(slides) {
+  function prepare(slides, onReady) {
     const batch = ++preparation;
     for (const slide of slides) {
       const img = slide.querySelector("img");
-      if (textures.has(img)) continue;
+      if (textures.has(img)) {
+        onReady?.(slide);
+        continue;
+      }
       img.decode().then(() => {
         function upload() {
           if (batch !== preparation || unavailable || document.hidden || textures.has(img)) return;
@@ -200,6 +207,7 @@ function buildScene(stage) {
               textures.delete(oldest[0]);
             }
           }
+          onReady?.(slide);
         }
         if (window.requestIdleCallback) window.requestIdleCallback(upload, { timeout: 400 });
         else setTimeout(upload, 90);
@@ -226,9 +234,11 @@ function buildScene(stage) {
       const origin = locate(slide);
       const texture = origin && textures.get(origin.img);
       if (animate && texture && width > 1) {
+        const assemble = slide.dataset.effect === "assemble";
         paperMaterial.map = texture;
         paperMaterial.needsUpdate = true;
         paper.visible = true;
+        assembly.group.visible = assemble;
         const previousTexture = previous && textures.get(previous.img);
         if (previousTexture) {
           oldMaterial.map = previousTexture;
@@ -238,8 +248,8 @@ function buildScene(stage) {
         // 台上的原圖持續保留，動畫完成後以同一個位置接回清晰票面。
         slide.classList.add("is-flying", "has-flown");
         flight = {
-          slide, start: performance.now(), origin, previous: previousTexture && previous, direction,
-          enter: effects[slide.dataset.effect](width, height, direction),
+          slide, start: performance.now(), origin, previous: previousTexture && previous, direction, assemble,
+          enter: assemble ? [0, 0, 0, 0, 0, 0] : effects[slide.dataset.effect](width, height, direction),
         };
       }
       refresh();
